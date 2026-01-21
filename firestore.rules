@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // قواعد الشحنات
+    match /shipments/{shipmentId} {
+      allow read, write: if true; // يمكنك تعديل هذا لإضافة مصادقة
+    }
+    
+    // قواعد المستودع
+    match /warehouse/{itemId} {
+      allow read, write: if true;
+    }
+    
+    // قواعد المطاعم
+    match /restaurants/{restaurantId} {
+      allow read, write: if true;
+    }
+    
+    // قواعد طلبات التوصيل
+    match /deliveryOrders/{orderId} {
+      allow read, write: if true;
+    }
+    
+    // قواعد السائقين
+    match /drivers/{driverId} {
+      allow read, write: if true;
+    }
+    
+    // قواعد المعاملات المالية
+    match /transactions/{transactionId} {
+      allow read, write: if true;
+    }
+  }
+}

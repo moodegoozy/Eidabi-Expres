@@ -1,0 +1,196 @@
+import React from 'react';
+import { NavLink, Link } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  Package,
+  Warehouse,
+  DollarSign,
+  UtensilsCrossed,
+  ShoppingBag,
+  Truck,
+  BarChart3,
+  Settings,
+  ChevronLeft,
+  ChevronRight,
+  Home,
+  Sparkles,
+  X
+} from 'lucide-react';
+
+interface SidebarProps {
+  section: 'shipping' | 'delivery';
+  isCollapsed: boolean;
+  onToggle: () => void;
+  isMobile?: boolean;
+}
+
+const Sidebar: React.FC<SidebarProps> = ({ section, isCollapsed, onToggle, isMobile = false }) => {
+  const shippingLinks = [
+    { to: '/shipping', icon: LayoutDashboard, label: 'لوحة التحكم' },
+    { to: '/shipping/shipments', icon: Package, label: 'الشحنات' },
+    { to: '/shipping/warehouse', icon: Warehouse, label: 'المستودع' },
+    { to: '/shipping/finances', icon: DollarSign, label: 'الحسابات' },
+    { to: '/shipping/reports', icon: BarChart3, label: 'التقارير' },
+    { to: '/shipping/settings', icon: Settings, label: 'الإعدادات' },
+  ];
+
+  const deliveryLinks = [
+    { to: '/delivery', icon: LayoutDashboard, label: 'لوحة التحكم' },
+    { to: '/delivery/orders', icon: ShoppingBag, label: 'الطلبات' },
+    { to: '/delivery/restaurants', icon: UtensilsCrossed, label: 'المطاعم والتموينات' },
+    { to: '/delivery/drivers', icon: Truck, label: 'السائقين' },
+    { to: '/delivery/finances', icon: DollarSign, label: 'الحسابات' },
+    { to: '/delivery/reports', icon: BarChart3, label: 'التقارير' },
+    { to: '/delivery/settings', icon: Settings, label: 'الإعدادات' },
+  ];
+
+  const links = section === 'shipping' ? shippingLinks : deliveryLinks;
+  const isShipping = section === 'shipping';
+
+  return (
+    <aside
+      className={`
+        ${isMobile ? 'h-full w-72 shadow-2xl' : 'fixed top-20 right-0 h-[calc(100vh-80px)]'}
+        transition-all duration-300 ease-in-out
+        ${isMobile ? 'z-50' : 'z-30'}
+        ${isCollapsed && !isMobile ? 'w-20' : isMobile ? 'w-72' : 'w-[280px]'}
+        flex flex-col
+        ${isShipping
+          ? 'bg-gradient-to-b from-slate-900 via-blue-900 to-slate-950'
+          : 'bg-gradient-to-b from-slate-900 via-orange-900 to-slate-950'
+        }
+      `}
+    >
+      {/* Decorative Top Glow */}
+      <div className={`absolute top-0 left-0 w-full h-32 ${isShipping ? 'bg-blue-500/10' : 'bg-orange-500/10'} blur-3xl pointer-events-none`}></div>
+      
+      {/* Logo Section */}
+      <div className={`relative p-5 sm:p-6 border-b border-white/10 ${isCollapsed && !isMobile ? 'px-4' : ''}`}>
+        <div className="flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3 group" onClick={isMobile ? onToggle : undefined}>
+            <div className={`relative ${isCollapsed && !isMobile ? 'mx-auto' : ''}`}>
+              <div className={`
+                ${isCollapsed && !isMobile ? 'w-10 h-10' : 'w-11 h-11 sm:w-12 sm:h-12'} 
+                rounded-xl flex items-center justify-center shadow-xl transition-all duration-300 group-hover:scale-110 group-hover:rotate-3
+                ${isShipping
+                  ? 'bg-gradient-to-br from-blue-400 to-blue-600 shadow-blue-500/30'
+                  : 'bg-gradient-to-br from-orange-400 to-orange-600 shadow-orange-500/30'
+                }
+              `}>
+                <span className={`text-white font-bold ${isCollapsed && !isMobile ? 'text-lg' : 'text-xl sm:text-2xl'}`}>ع</span>
+              </div>
+            </div>
+            {(!isCollapsed || isMobile) && (
+              <div>
+                <h2 className="font-bold text-white text-base sm:text-lg">العيدابي اكسبرس</h2>
+                <p className="text-white/50 text-[10px] sm:text-xs">
+                  {isShipping ? 'قسم الشحنات والتخزين' : 'قسم توصيل الطلبات'}
+                </p>
+              </div>
+            )}
+          </Link>
+          
+          {/* Mobile Close Button */}
+          {isMobile && (
+            <button
+              onClick={onToggle}
+              className="p-2 text-white/60 hover:text-white hover:bg-white/10 rounded-xl transition-all"
+            >
+              <X size={24} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Desktop Toggle Button */}
+      {!isMobile && (
+        <button
+          onClick={onToggle}
+          className={`
+            absolute top-24 -left-3 w-6 h-6 rounded-full flex items-center justify-center 
+            transition-all shadow-xl z-10 border-2 border-white/20
+            ${isShipping
+              ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white'
+              : 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white'
+            }
+          `}
+        >
+          {isCollapsed ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
+        </button>
+      )}
+
+      {/* Navigation */}
+      <nav className="flex-1 p-3 sm:p-4 space-y-1 overflow-y-auto">
+        {(!isCollapsed || isMobile) && (
+          <p className="text-white/40 text-[10px] sm:text-xs font-semibold uppercase tracking-wider px-4 mb-3">
+            القائمة الرئيسية
+          </p>
+        )}
+        {links.map((link) => (
+          <NavLink
+            key={link.to}
+            to={link.to}
+            end={link.to === '/shipping' || link.to === '/delivery'}
+            onClick={isMobile ? onToggle : undefined}
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-4 py-3 sm:py-3.5 rounded-xl transition-all duration-300 group ${
+                isCollapsed && !isMobile ? 'justify-center' : ''
+              } ${
+                isActive
+                  ? `${isShipping 
+                      ? 'bg-gradient-to-r from-blue-500/30 to-blue-600/20 text-white shadow-lg shadow-blue-500/10 border border-blue-400/30' 
+                      : 'bg-gradient-to-r from-orange-500/30 to-orange-600/20 text-white shadow-lg shadow-orange-500/10 border border-orange-400/30'
+                    } backdrop-blur-sm`
+                  : 'text-white/60 hover:text-white hover:bg-white/10 border border-transparent'
+              }`
+            }
+          >
+            <link.icon size={20} className="flex-shrink-0" />
+            {(!isCollapsed || isMobile) && (
+              <span className="font-medium text-sm sm:text-base">{link.label}</span>
+            )}
+          </NavLink>
+        ))}
+      </nav>
+
+      {/* Bottom Section */}
+      <div className={`p-3 sm:p-4 border-t border-white/10 ${isCollapsed && !isMobile ? 'px-2' : ''}`}>
+        <Link
+          to="/"
+          onClick={isMobile ? onToggle : undefined}
+          className={`
+            flex items-center gap-3 px-4 py-3 rounded-xl text-white/60 hover:text-white 
+            hover:bg-white/10 transition-all border border-transparent hover:border-white/10
+            ${isCollapsed && !isMobile ? 'justify-center px-2' : ''}
+          `}
+        >
+          <Home size={20} />
+          {(!isCollapsed || isMobile) && <span className="font-medium text-sm sm:text-base">الرئيسية</span>}
+        </Link>
+      </div>
+
+      {/* Decorative Card */}
+      {(!isCollapsed || isMobile) && (
+        <div className="p-3 sm:p-4">
+          <div className={`
+            rounded-2xl p-4 backdrop-blur-sm
+            ${isShipping
+              ? 'bg-gradient-to-br from-blue-500/10 to-blue-600/5 border border-blue-400/20'
+              : 'bg-gradient-to-br from-orange-500/10 to-orange-600/5 border border-orange-400/20'
+            }
+          `}>
+            <div className="flex items-center gap-2 mb-2">
+              <Sparkles size={16} className={isShipping ? 'text-blue-400' : 'text-orange-400'} />
+              <span className="text-white/80 text-xs sm:text-sm font-medium">نظام متكامل</span>
+            </div>
+            <p className="text-white/40 text-[10px] sm:text-xs leading-relaxed">
+              إدارة شاملة بأحدث التقنيات
+            </p>
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+};
+
+export default Sidebar;
