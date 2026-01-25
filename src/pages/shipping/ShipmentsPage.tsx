@@ -144,15 +144,19 @@ const ShipmentsPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">إدارة الشحنات</h1>
+        <h1 className="text-3xl font-black bg-gradient-to-r from-gray-900 via-blue-900 to-purple-900 bg-clip-text text-transparent">
+          إدارة الشحنات
+        </h1>
         <button
           onClick={() => handleOpenModal()}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          className="group relative flex items-center gap-2.5 px-6 py-3.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white rounded-2xl font-bold shadow-2xl shadow-blue-500/50 transition-all duration-500 hover:scale-105 hover:shadow-blue-500/70 hover:-translate-y-1 overflow-hidden"
         >
-          <Plus size={20} />
-          <span>شحنة جديدة</span>
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+          <Plus size={22} className="relative z-10 transition-transform duration-500 group-hover:rotate-90" />
+          <span className="relative z-10">شحنة جديدة</span>
+          <div className="absolute top-0 left-0 w-full h-full bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 skew-x-12"></div>
         </button>
       </div>
 

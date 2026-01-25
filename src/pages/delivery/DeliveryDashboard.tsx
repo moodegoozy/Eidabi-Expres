@@ -20,7 +20,7 @@ const DeliveryDashboard: React.FC = () => {
     availableDrivers: drivers.filter(d => d.isAvailable && d.isActive).length
   }), [deliveryOrders, restaurants, drivers]);
 
-  // حساب إيرادات اليوم (رسوم التوصيل + حساب العمولات من نسبة المطاعم)
+  // حساب إيرادات اليوم (رسوم التوصيل فقط - عمولة المندوب تُخصم)
   const todayRevenue = useMemo(() => {
     const today = new Date();
     return deliveryOrders
@@ -29,12 +29,13 @@ const DeliveryDashboard: React.FC = () => {
         return orderDate.toDateString() === today.toDateString() && o.status === 'delivered';
       })
       .reduce((sum, o) => {
-        // حساب العمولة من نسبة المطعم
-        const restaurant = restaurants.find(r => r.id === o.restaurantId);
-        const commission = restaurant ? (o.subtotal * restaurant.commissionRate / 100) : 0;
-        return sum + o.deliveryFee + commission;
+        // حساب عمولة المندوب من رسوم التوصيل
+        const driver = drivers.find(d => d.id === o.driverId);
+        const driverCommission = driver ? (o.deliveryFee * (driver.commissionRate || 0) / 100) : 0;
+        // الإيراد = رسوم التوصيل - عمولة المندوب
+        return sum + (o.deliveryFee - driverCommission);
       }, 0);
-  }, [deliveryOrders, restaurants]);
+  }, [deliveryOrders, drivers]);
 
   // آخر الطلبات - مرتبة حسب التاريخ (الأحدث أولاً)
   const recentOrders = useMemo(() => {
@@ -46,7 +47,7 @@ const DeliveryDashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header مُحسّن */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-orange-500 via-orange-600 to-amber-700 rounded-2xl p-5 sm:p-7 shadow-xl shadow-orange-500/20">
+      <div className="relative bg-gradient-to-br from-orange-500 via-orange-600 to-amber-700 rounded-2xl p-5 sm:p-7 shadow-xl shadow-orange-500/20">
         {/* خلفية زخرفية */}
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-40 h-40 bg-white rounded-full blur-3xl"></div>
@@ -73,7 +74,7 @@ const DeliveryDashboard: React.FC = () => {
       </div>
 
       {/* الإحصائيات */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
         <StatsCard
           title="إجمالي الطلبات"
           value={stats.total}
@@ -100,7 +101,7 @@ const DeliveryDashboard: React.FC = () => {
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
         <StatsCard
           title="المطاعم النشطة"
           value={stats.activeRestaurants}

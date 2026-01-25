@@ -1,80 +1,105 @@
 # Copilot Instructions - العيدابي اكسبرس
 
-## نظرة عامة على المشروع
-نظام محاسبي متكامل لمحل توصيل طلبات، مبني بـ React 19 + TypeScript + Vite + Firebase Firestore. التطبيق يدعم RTL (اتجاه من اليمين لليسار) والواجهة بالعربية.
+نظام محاسبي لمحل توصيل طلبات | React 19 + TypeScript + Vite + Firebase Firestore | **واجهة عربية RTL**
 
-## بنية المشروع
+## البنية الأساسية
+```
+Firebase Auth → AuthContext (useAuth) → ProtectedRoute → Pages
+Firebase Firestore → firebaseService.ts → AppContext (useApp) → Pages
+```
 
 ### القسمان الرئيسيان
-1. **Shipping (الشحنات)** - `/shipping/*`: إدارة الشحنات، المستودع، والتتبع
-2. **Delivery (التوصيل)** - `/delivery/*`: طلبات توصيل المطاعم، السائقين، والمطاعم
+| القسم | المسار | الكيانات |
+|-------|--------|----------|
+| **الشحن** | `/shipping/*` | `shipments`, `warehouse`, `transactions` |
+| **التوصيل** | `/delivery/*` | `deliveryOrders`, `restaurants`, `drivers` |
 
-### المكونات الأساسية
-- **`src/contexts/AppContext.tsx`**: مزود الحالة المركزي - يحتوي على جميع البيانات و `refresh*` functions
-- **`src/services/firebaseService.ts`**: خدمات CRUD لكل كيان (shipments, warehouse, restaurants, drivers, deliveryOrders, transactions)
-- **`src/types/index.ts`**: تعريفات TypeScript لجميع الأنواع
+### نظام الأدوار (types/auth.ts)
+- `admin`: صلاحيات كاملة
+- `employee`: إدارة الطلبات والتعيين
+- `driver`: عرض وتحديث طلباته فقط → صفحة `/driver`
 
-## أنماط الكود المتبعة
+## أنماط الكود الإلزامية
 
-### نمط الخدمات (Service Pattern)
+### ⚠️ قاعدة Refresh الذهبية
+بعد كل CRUD **يجب** استدعاء `refresh*()` لتحديث الحالة:
 ```typescript
-// كل كيان له service object في firebaseService.ts
-export const shipmentsService = {
-  async getAll(): Promise<Shipment[]> { ... },
-  async create(shipment: Omit<Shipment, 'id'>): Promise<string> { ... },
-  async update(id: string, data: Partial<Shipment>): Promise<void> { ... },
-  async delete(id: string): Promise<void> { ... }
+const { deliveryOrders, refreshDeliveryOrders } = useApp();
+
+const handleCreate = async () => {
+  await deliveryOrdersService.create(data);
+  await refreshDeliveryOrders(); // ← إلزامي!
+  setIsModalOpen(false);
 };
 ```
 
-### استخدام Context
+### نمط الخدمات (firebaseService.ts)
 ```typescript
-// في أي component، استخدم useApp() للوصول للبيانات
-const { deliveryOrders, restaurants, refreshDeliveryOrders } = useApp();
+export const entityService = {
+  async getAll(): Promise<Entity[]> {
+    // استخدم convertTimestamp للتواريخ دائماً
+    return snapshot.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data(),
+      createdAt: convertTimestamp(doc.data().createdAt),
+      updatedAt: convertTimestamp(doc.data().updatedAt)
+    })) as Entity[];
+  },
+  async create(item: Omit<Entity, 'id'>): Promise<string> {
+    // Timestamp.now() للتواريخ الجديدة
+    await addDoc(collection(db, 'entities'), {
+      ...item,
+      createdAt: Timestamp.now(),
+      updatedAt: Timestamp.now()
+    });
+  }
+};
 ```
 
-### نمط الصفحات
-الصفحات تتبع هيكل موحد:
-- `useState` للـ modal state و form data
-- `useApp()` للبيانات
-- CRUD operations عبر `*Service` ثم `refresh*()` لتحديث الحالة
-
-## اصطلاحات مهمة
-
-### RTL و اللغة العربية
-- جميع الصفحات تستخدم `dir="rtl"` (راجع [MainLayout.tsx](src/layouts/MainLayout.tsx))
-- النصوص والتعليقات بالعربية
-- استخدم `text-right` في Tailwind للعناصر النصية
-
-### أنواع الحالات (Status Types)
-- **ShipmentStatus**: `pending | received | in_warehouse | in_transit | out_for_delivery | delivered | returned | cancelled`
-- **DeliveryStatus**: `pending | confirmed | preparing | ready | picked_up | in_transit | delivered | cancelled`
-- **PaymentStatus**: `pending | paid | partial | refunded`
-
-### تحويل التواريخ
-Firebase Timestamp يجب تحويله عبر `convertTimestamp()` في firebaseService:
+### توليد الأرقام
 ```typescript
-createdAt: convertTimestamp(doc.data().createdAt)
+generateTrackingNumber() // EXP-TIMESTAMP-RANDOM (للشحنات)
+generateOrderNumber()    // ORD-YYYYMMDD-RANDOM (للطلبات)
 ```
+
+## اصطلاحات إلزامية
+
+| الموضوع | القاعدة |
+|---------|---------|
+| اللغة | **كل النصوص والتعليقات بالعربية** |
+| RTL | `dir="rtl"` في MainLayout + Tailwind `text-right` |
+| التواريخ | `format(date, 'pattern', { locale: ar })` من `date-fns` |
+| الأيقونات | `lucide-react` فقط |
+| الحالات | استخدم `StatusBadge` مع `type: 'shipment' | 'delivery' | 'payment'` |
+
+### أنواع الحالات (types/index.ts)
+- `ShipmentStatus`: pending → received → in_warehouse → in_transit → out_for_delivery → delivered/returned/cancelled
+- `DeliveryStatus`: pending → confirmed → preparing → ready → picked_up → in_transit → delivered/cancelled
+- `PaymentStatus`: pending | paid | partial | refunded
+
+## مكونات UI مشتركة (components/common/)
+- `DataTable<T>`: جدول مع بحث وإجراءات
+- `Modal`: نوافذ منبثقة
+- `StatusBadge`: شارات الحالة الملونة
+- `StatsCard`: بطاقات الإحصائيات
+
+## إضافة كيان جديد
+1. أضف Type في `types/index.ts`
+2. أضف Service في `firebaseService.ts` (لا تنسَ `convertTimestamp`)
+3. أضف State + Refresh في `AppContext.tsx`
+4. أنشئ الصفحة باستخدام نمط `DeliveryOrdersPage.tsx`
+
+## Firestore Collections
+`shipments` | `warehouse` | `restaurants` | `drivers` | `deliveryOrders` | `transactions` | `users`
 
 ## أوامر التطوير
 ```bash
-npm run dev      # تشغيل dev server
-npm run build    # بناء للإنتاج (tsc + vite build)
-npm run lint     # فحص ESLint
+npm run dev    # http://localhost:5173
+npm run build  # TypeScript check + Vite build
+npm run lint   # ESLint
 ```
 
-## Firebase Configuration
-المتغيرات البيئية تبدأ بـ `VITE_FIREBASE_*` (راجع [firebase.ts](src/config/firebase.ts)):
-- `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_PROJECT_ID`, etc.
-
-## مكونات UI المشتركة
-- **`DataTable<T>`**: جدول عام مع بحث وأعمدة قابلة للتخصيص
-- **`Modal`**: مودال قابل لإعادة الاستخدام
-- **`StatusBadge`**: عرض حالات بألوان مختلفة
-- **`StatsCard`**: بطاقة إحصائيات للداشبورد
-
-## ملاحظات للتطوير
-- عند إضافة كيان جديد: أضف Type في `types/index.ts` → Service في `firebaseService.ts` → State في `AppContext.tsx`
-- استخدم `date-fns` مع `ar` locale للتواريخ
-- الأيقونات من `lucide-react`
+## ملاحظات Firebase
+- متغيرات البيئة في `.env` بصيغة `VITE_FIREBASE_*`
+- Firestore rules في `firestore.rules`
+- الفهارس في `firestore.indexes.json`

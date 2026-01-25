@@ -193,125 +193,198 @@ const DeliveryOrdersPage: React.FC = () => {
   const availableDrivers = drivers.filter(d => d.isActive);
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">إدارة طلبات التوصيل</h1>
-        <button
-          onClick={() => handleOpenModal()}
-          className="flex items-center gap-2 px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-        >
-          <Plus size={20} />
-          <span>طلب جديد</span>
-        </button>
-      </div>
-
-      {/* شريط البحث والتصفية */}
-      <div className="flex flex-col md:flex-row gap-4">
-        <div className="flex-1 relative">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-          <input
-            type="text"
-            placeholder="بحث برقم الطلب أو اسم العميل أو المطعم..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pr-10 pl-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
-          />
-        </div>
-        <div className="flex items-center gap-2">
-          <Filter size={20} className="text-gray-400" />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as DeliveryStatus | 'all')}
-            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+    <div className="space-y-8 animate-fade-in">
+      {/* Header */}
+      <div className="relative bg-gradient-to-r from-slate-800 via-blue-800 to-indigo-800 rounded-2xl p-6 shadow-xl">
+        <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 via-indigo-600/20 to-purple-600/20 backdrop-blur-3xl"></div>
+        <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500"></div>
+        
+        <div className="relative flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            <div className="w-20 h-20 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-3xl flex items-center justify-center shadow-2xl shadow-blue-500/30">
+              <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-4xl font-black text-white mb-2">طلبات التوصيل</h1>
+              <p className="text-blue-200 text-lg font-semibold">
+                إدارة ومتابعة جميع الطلبات - {filteredOrders.length} من {deliveryOrders.length}
+              </p>
+            </div>
+          </div>
+          
+          <button
+            onClick={() => handleOpenModal()}
+            className="group relative flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 text-white rounded-2xl font-black text-lg shadow-2xl shadow-emerald-500/50 transition-all duration-500 hover:scale-105 hover:shadow-emerald-500/70 overflow-hidden"
           >
-            {statusOptions.map(option => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
+            <div className="absolute inset-0 bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <Plus size={24} className="relative z-10 transition-transform duration-500 group-hover:rotate-180" />
+            <span className="relative z-10">طلب جديد</span>
+            <div className="absolute top-0 left-0 w-full h-full bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 skew-x-12"></div>
+          </button>
         </div>
       </div>
 
-      {/* جدول الطلبات */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+      {/* شريط البحث والتصفية الفخم */}
+      <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100/50 p-6">
+        <div className="flex flex-col lg:flex-row gap-6">
+          <div className="flex-1 relative group">
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl opacity-0 group-hover:opacity-50 transition-opacity duration-300"></div>
+            <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-blue-500 z-10" size={22} />
+            <input
+              type="text"
+              placeholder="🔍 بحث برقم الطلب أو اسم العميل أو المطعم..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="relative w-full pr-12 pl-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-xl focus:ring-4 focus:ring-blue-500/30 focus:border-blue-500 outline-none transition-all duration-300 font-bold text-lg placeholder:text-blue-400"
+            />
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 bg-gradient-to-r from-purple-50 to-pink-50 px-6 py-4 rounded-xl border-2 border-purple-200">
+              <Filter size={22} className="text-purple-600" />
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as DeliveryStatus | 'all')}
+                className="bg-transparent border-none outline-none font-bold text-lg text-purple-700 cursor-pointer"
+              >
+                {statusOptions.map(option => (
+                  <option key={option.value} value={option.value} className="font-bold">
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* جدول الطلبات الفخم */}
+      <div className="bg-white rounded-3xl shadow-xl shadow-gray-200/50 border border-gray-100/50 overflow-hidden">
+        <div className="bg-gradient-to-r from-gray-50 to-slate-50 px-6 py-4 border-b border-gray-200">
+          <h3 className="text-xl font-black text-gray-800 flex items-center gap-3">
+            <div className="w-2 h-2 bg-blue-500 rounded-full animate-pulse"></div>
+            قائمة الطلبات
+            <span className="text-sm bg-blue-100 text-blue-700 px-3 py-1 rounded-full font-bold">
+              {filteredOrders.length}
+            </span>
+          </h3>
+        </div>
+        
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50 border-b">
+            <thead className="bg-gradient-to-r from-slate-100 to-gray-100">
               <tr>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">رقم الطلب</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">المطعم</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">العميل</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">السائق</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">الحالة</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">المجموع</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">الوقت</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">الإجراءات</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">رقم الطلب</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">المطعم</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">العميل</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">السائق</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">الحالة</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">المجموع</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">الوقت</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">الإجراءات</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-gray-100">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
-                    لا توجد طلبات
+                  <td colSpan={8} className="px-6 py-16 text-center">
+                    <div className="flex flex-col items-center gap-4">
+                      <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-3xl flex items-center justify-center">
+                        <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-xl font-bold text-gray-500">لا توجد طلبات</p>
+                        <p className="text-gray-400 mt-1">ابدأ بإضافة طلب جديد</p>
+                      </div>
+                    </div>
                   </td>
                 </tr>
               ) : (
-                filteredOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-mono text-green-600">
-                      {order.orderNumber}
+                filteredOrders.map((order, index) => (
+                  <tr key={order.id} className="group hover:bg-gradient-to-r hover:from-blue-50/30 hover:to-indigo-50/30 transition-all duration-300">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-lg flex items-center justify-center font-bold text-sm">
+                          {index + 1}
+                        </div>
+                        <span className="font-mono font-bold text-blue-600 bg-blue-50 px-3 py-1 rounded-lg">
+                          {order.orderNumber}
+                        </span>
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">
-                      {order.restaurantName}
+                    <td className="px-6 py-4">
+                      <div className="font-bold text-gray-800">{order.restaurantName}</div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">
-                      <div>{order.customerName}</div>
-                      <div className="text-xs text-gray-400">{order.customerPhone}</div>
+                    <td className="px-6 py-4">
+                      <div className="space-y-1">
+                        <div className="font-bold text-gray-800">{order.customerName}</div>
+                        <div className="text-sm text-gray-500 font-mono bg-gray-50 px-2 py-1 rounded inline-block">
+                          {order.customerPhone}
+                        </div>
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">
-                      {order.driverName || '-'}
+                    <td className="px-6 py-4">
+                      {order.driverName ? (
+                        <span className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full font-bold">
+                          <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                          {order.driverName}
+                        </span>
+                      ) : (
+                        <span className="text-gray-400 font-bold">غير محدد</span>
+                      )}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-6 py-4">
                       <select
                         value={order.status}
                         onChange={(e) => handleStatusUpdate(order.id, e.target.value as DeliveryStatus)}
-                        className="text-xs border rounded px-2 py-1 focus:ring-2 focus:ring-green-500 outline-none"
+                        className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none font-bold text-sm transition-all duration-300 hover:shadow-lg"
                       >
                         {statusOptions.filter(o => o.value !== 'all').map(option => (
-                          <option key={option.value} value={option.value}>{option.label}</option>
+                          <option key={option.value} value={option.value} className="font-bold">
+                            {option.label}
+                          </option>
                         ))}
                       </select>
                     </td>
-                    <td className="px-4 py-3 text-sm font-semibold text-gray-900">
-                      {order.total.toLocaleString()} ر.س
+                    <td className="px-6 py-4">
+                      <div className="font-black text-xl bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                        {order.total.toLocaleString()} ر.س
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-500">
-                      {format(new Date(order.createdAt), 'HH:mm', { locale: ar })}
+                    <td className="px-6 py-4">
+                      <div className="text-sm font-bold text-gray-600 bg-gray-50 px-3 py-1 rounded-lg">
+                        {format(new Date(order.createdAt), 'HH:mm', { locale: ar })}
+                      </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
                         <button
                           onClick={() => {
                             setSelectedOrder(order);
                             setIsViewModalOpen(true);
                           }}
-                          className="p-1 text-gray-600 hover:bg-gray-100 rounded"
-                          title="عرض"
+                          className="group/btn relative w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-xl hover:shadow-lg hover:shadow-blue-500/30 transition-all duration-300 hover:scale-110 flex items-center justify-center"
                         >
-                          <Eye size={18} />
+                          <Eye size={18} className="transition-transform duration-300 group-hover/btn:scale-110" />
+                          <div className="absolute inset-0 bg-white/20 opacity-0 group-hover/btn:opacity-100 rounded-xl transition-opacity duration-300"></div>
                         </button>
                         <button
                           onClick={() => handleOpenModal(order)}
-                          className="p-1 text-green-600 hover:bg-green-50 rounded"
-                          title="تعديل"
+                          className="group/btn relative w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-xl hover:shadow-lg hover:shadow-amber-500/30 transition-all duration-300 hover:scale-110 flex items-center justify-center"
                         >
-                          <Edit size={18} />
+                          <Edit size={18} className="transition-transform duration-300 group-hover/btn:rotate-12" />
+                          <div className="absolute inset-0 bg-white/20 opacity-0 group-hover/btn:opacity-100 rounded-xl transition-opacity duration-300"></div>
                         </button>
                         <button
                           onClick={() => handleDelete(order.id)}
-                          className="p-1 text-red-600 hover:bg-red-50 rounded"
-                          title="حذف"
+                          className="group/btn relative w-10 h-10 bg-gradient-to-br from-red-500 to-pink-600 text-white rounded-xl hover:shadow-lg hover:shadow-red-500/30 transition-all duration-300 hover:scale-110 flex items-center justify-center"
                         >
-                          <Trash2 size={18} />
+                          <Trash2 size={18} className="transition-transform duration-300 group-hover/btn:scale-110" />
+                          <div className="absolute inset-0 bg-white/20 opacity-0 group-hover/btn:opacity-100 rounded-xl transition-opacity duration-300"></div>
                         </button>
                       </div>
                     </td>
@@ -323,7 +396,7 @@ const DeliveryOrdersPage: React.FC = () => {
         </div>
       </div>
 
-      {/* نموذج إضافة/تعديل طلب */}
+      {/* نموذج إضافة/تعديل طلب الفخم */}
       <Modal
         isOpen={isModalOpen}
         onClose={() => {
@@ -333,35 +406,37 @@ const DeliveryOrdersPage: React.FC = () => {
         title={selectedOrder ? 'تعديل الطلب' : 'إضافة طلب جديد'}
         size="xl"
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">المطعم/التموينات</label>
+        <form onSubmit={handleSubmit} className="space-y-8">
+          {/* اختيار المطعم والسائق */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-3">
+              <label className="block text-sm font-black text-gray-800">المطعم/التموينات ⭐</label>
               <select
                 required
                 value={formData.restaurantId}
                 onChange={(e) => setFormData({ ...formData, restaurantId: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+                className="w-full px-4 py-3 bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none font-bold transition-all duration-300"
               >
                 <option value="">اختر المطعم</option>
                 {activeRestaurants.map(r => (
-                  <option key={r.id} value={r.id}>
-                    {r.name} ({r.category === 'restaurant' ? 'مطعم' : 'تموينات'})
+                  <option key={r.id} value={r.id} className="font-bold">
+                    {r.name} ({r.category === 'restaurant' ? '🍽️ مطعم' : '🏪 تموينات'})
                   </option>
                 ))}
               </select>
             </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">السائق</label>
+            
+            <div className="space-y-3">
+              <label className="block text-sm font-black text-gray-800">السائق 🚗</label>
               <select
                 value={formData.driverId}
                 onChange={(e) => setFormData({ ...formData, driverId: e.target.value })}
-                className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+                className="w-full px-4 py-3 bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none font-bold transition-all duration-300"
               >
-                <option value="">بدون سائق</option>
+                <option value="">بدون سائق محدد</option>
                 {availableDrivers.map(d => (
-                  <option key={d.id} value={d.id}>
-                    {d.name} - {d.vehicleType}
+                  <option key={d.id} value={d.id} className="font-bold">
+                    👤 {d.name} - {d.vehicleType}
                   </option>
                 ))}
               </select>
@@ -369,176 +444,272 @@ const DeliveryOrdersPage: React.FC = () => {
           </div>
 
           {/* بيانات العميل */}
-          <div className="border-t pt-4">
-            <h3 className="font-semibold text-gray-700 mb-3">بيانات العميل</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">اسم العميل</label>
-                <input
-                  type="text"
-                  required
-                  value={formData.customerName}
-                  onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">رقم الجوال</label>
-                <input
-                  type="tel"
-                  required
-                  value={formData.customerPhone}
-                  onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
-                />
-              </div>
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1">العنوان</label>
-                <textarea
-                  required
-                  value={formData.customerAddress}
-                  onChange={(e) => setFormData({ ...formData, customerAddress: e.target.value })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
-                  rows={2}
-                />
+          <div className="relative">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"></div>
+            <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl p-6 border-2 border-purple-200/50">
+              <h3 className="font-black text-xl text-purple-800 mb-6 flex items-center gap-3">
+                <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center">
+                  <span className="text-white text-sm">👤</span>
+                </div>
+                بيانات العميل
+              </h3>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="space-y-3">
+                  <label className="block text-sm font-black text-purple-800">اسم العميل ⭐</label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.customerName}
+                    onChange={(e) => setFormData({ ...formData, customerName: e.target.value })}
+                    className="w-full px-4 py-3 bg-white/80 border-2 border-purple-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none font-bold transition-all duration-300"
+                    placeholder="أدخل اسم العميل"
+                  />
+                </div>
+                <div className="space-y-3">
+                  <label className="block text-sm font-black text-purple-800">رقم الجوال ⭐</label>
+                  <input
+                    type="tel"
+                    required
+                    value={formData.customerPhone}
+                    onChange={(e) => setFormData({ ...formData, customerPhone: e.target.value })}
+                    className="w-full px-4 py-3 bg-white/80 border-2 border-purple-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none font-bold font-mono transition-all duration-300"
+                    placeholder="05xxxxxxxx"
+                  />
+                </div>
+                <div className="md:col-span-2 space-y-3">
+                  <label className="block text-sm font-black text-purple-800">العنوان ⭐</label>
+                  <textarea
+                    required
+                    value={formData.customerAddress}
+                    onChange={(e) => setFormData({ ...formData, customerAddress: e.target.value })}
+                    className="w-full px-4 py-3 bg-white/80 border-2 border-purple-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none font-bold transition-all duration-300 resize-none"
+                    rows={3}
+                    placeholder="أدخل عنوان التوصيل بالتفصيل..."
+                  />
+                </div>
               </div>
             </div>
           </div>
 
           {/* عناصر الطلب */}
-          <div className="border-t pt-4">
-            <div className="flex items-center justify-between mb-3">
-              <h3 className="font-semibold text-gray-700">عناصر الطلب</h3>
-              <button
-                type="button"
-                onClick={handleAddItem}
-                className="text-sm text-green-600 hover:text-green-700"
-              >
-                + إضافة عنصر
-              </button>
-            </div>
-            <div className="space-y-2">
-              {formData.items.map((item, index) => (
-                <div key={index} className="flex gap-2 items-center">
-                  <input
-                    type="text"
-                    placeholder="اسم الصنف"
-                    required
-                    value={item.name}
-                    onChange={(e) => handleItemChange(index, 'name', e.target.value)}
-                    className="flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
-                  />
-                  <input
-                    type="number"
-                    min="1"
-                    placeholder="الكمية"
-                    required
-                    value={item.quantity}
-                    onChange={(e) => handleItemChange(index, 'quantity', parseInt(e.target.value) || 1)}
-                    className="w-20 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
-                  />
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="السعر"
-                    required
-                    value={item.price}
-                    onChange={(e) => handleItemChange(index, 'price', parseFloat(e.target.value) || 0)}
-                    className="w-24 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveItem(index)}
-                    className="p-2 text-red-600 hover:bg-red-50 rounded-lg"
-                    disabled={formData.items.length === 1}
-                  >
-                    <Trash2 size={18} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* ملخص الأسعار */}
-          <div className="border-t pt-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">رسوم التوصيل (ر.س)</label>
-                <input
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  value={formData.deliveryFee}
-                  onChange={(e) => setFormData({ ...formData, deliveryFee: parseFloat(e.target.value) || 0 })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">طريقة الدفع</label>
-                <select
-                  value={formData.paymentMethod}
-                  onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value as any })}
-                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
+          <div className="relative">
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-500 to-red-500 rounded-full"></div>
+            <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-3xl p-6 border-2 border-orange-200/50">
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="font-black text-xl text-orange-800 flex items-center gap-3">
+                  <div className="w-8 h-8 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl flex items-center justify-center">
+                    <span className="text-white text-sm">🛒</span>
+                  </div>
+                  عناصر الطلب
+                </h3>
+                <button
+                  type="button"
+                  onClick={handleAddItem}
+                  className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-bold hover:shadow-lg transition-all duration-300 hover:scale-105"
                 >
-                  <option value="cash">نقدي</option>
-                  <option value="card">بطاقة</option>
-                  <option value="bank_transfer">تحويل بنكي</option>
-                  <option value="wallet">محفظة إلكترونية</option>
-                </select>
+                  <Plus size={18} />
+                  إضافة صنف
+                </button>
               </div>
-            </div>
-            <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-              <div className="flex justify-between text-sm mb-2">
-                <span>المجموع الفرعي:</span>
-                <span>{calculateSubtotal().toLocaleString()} ر.س</span>
-              </div>
-              <div className="flex justify-between text-sm mb-2">
-                <span>رسوم التوصيل:</span>
-                <span>{formData.deliveryFee.toLocaleString()} ر.س</span>
-              </div>
-              <div className="flex justify-between font-bold text-lg border-t pt-2">
-                <span>المجموع الكلي:</span>
-                <span className="text-green-600">
-                  {(calculateSubtotal() + formData.deliveryFee).toLocaleString()} ر.س
-                </span>
+              
+              <div className="space-y-4">
+                {formData.items.map((item, index) => (
+                  <div key={index} className="flex gap-4 items-end bg-white/80 p-4 rounded-2xl border border-orange-200">
+                    <div className="flex-1 space-y-2">
+                      <label className="block text-xs font-bold text-orange-700">اسم الصنف</label>
+                      <input
+                        type="text"
+                        placeholder="مثال: برجر لحم"
+                        required
+                        value={item.name}
+                        onChange={(e) => handleItemChange(index, 'name', e.target.value)}
+                        className="w-full px-3 py-2 border-2 border-orange-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none font-bold text-sm"
+                      />
+                    </div>
+                    <div className="w-20 space-y-2">
+                      <label className="block text-xs font-bold text-orange-700">الكمية</label>
+                      <input
+                        type="number"
+                        min="1"
+                        required
+                        value={item.quantity}
+                        onChange={(e) => handleItemChange(index, 'quantity', parseInt(e.target.value) || 1)}
+                        className="w-full px-3 py-2 border-2 border-orange-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none font-bold text-sm text-center"
+                      />
+                    </div>
+                    <div className="w-28 space-y-2">
+                      <label className="block text-xs font-bold text-orange-700">السعر (ر.س)</label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        required
+                        value={item.price}
+                        onChange={(e) => handleItemChange(index, 'price', parseFloat(e.target.value) || 0)}
+                        className="w-full px-3 py-2 border-2 border-orange-300 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none font-bold text-sm"
+                      />
+                    </div>
+                    <div className="w-16 space-y-2">
+                      <label className="block text-xs font-bold text-orange-700">المجموع</label>
+                      <div className="h-10 bg-gray-100 rounded-xl flex items-center justify-center font-black text-sm text-gray-700">
+                        {(item.quantity * item.price).toFixed(2)}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveItem(index)}
+                      className="w-12 h-12 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors duration-300 flex items-center justify-center disabled:opacity-50"
+                      disabled={formData.items.length === 1}
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">ملاحظات</label>
-            <textarea
-              value={formData.notes}
-              onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none"
-              rows={2}
-            />
+          {/* ملخص الأسعار وطريقة الدفع */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full"></div>
+              <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-3xl p-6 border-2 border-green-200/50">
+                <h3 className="font-black text-lg text-green-800 mb-4 flex items-center gap-3">
+                  <span className="text-2xl">💰</span>
+                  ملخص الأسعار
+                </h3>
+                
+                <div className="space-y-4">
+                  <div className="flex justify-between items-center p-3 bg-white/80 rounded-xl">
+                    <span className="font-bold text-gray-700">المجموع الفرعي:</span>
+                    <span className="font-black text-lg text-green-600">{calculateSubtotal().toFixed(2)} ر.س</span>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <label className="block text-sm font-black text-green-800">رسوم التوصيل (ر.س)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={formData.deliveryFee}
+                      onChange={(e) => setFormData({ ...formData, deliveryFee: parseFloat(e.target.value) || 0 })}
+                      className="w-full px-4 py-3 bg-white/80 border-2 border-green-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none font-bold"
+                    />
+                  </div>
+                  
+                  <div className="flex justify-between items-center p-4 bg-gradient-to-r from-green-500 to-emerald-600 rounded-xl text-white">
+                    <span className="font-black text-lg">الإجمالي النهائي:</span>
+                    <span className="font-black text-2xl">{(calculateSubtotal() + formData.deliveryFee).toFixed(2)} ر.س</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="space-y-6">
+              {/* طريقة الدفع */}
+              <div className="relative">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-full"></div>
+                <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-3xl p-6 border-2 border-blue-200/50">
+                  <h3 className="font-black text-lg text-blue-800 mb-4 flex items-center gap-3">
+                    <span className="text-2xl">💳</span>
+                    طريقة الدفع
+                  </h3>
+                  
+                  <div className="space-y-3">
+                    <label className="flex items-center gap-3 p-3 bg-white/80 rounded-xl cursor-pointer hover:bg-white transition-colors duration-300">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="cash"
+                        checked={formData.paymentMethod === 'cash'}
+                        onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value as PaymentMethod })}
+                        className="w-5 h-5 text-blue-600"
+                      />
+                      <span className="font-bold text-gray-800">💵 نقدي عند التوصيل</span>
+                    </label>
+                    <label className="flex items-center gap-3 p-3 bg-white/80 rounded-xl cursor-pointer hover:bg-white transition-colors duration-300">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="card"
+                        checked={formData.paymentMethod === 'card'}
+                        onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value as PaymentMethod })}
+                        className="w-5 h-5 text-blue-600"
+                      />
+                      <span className="font-bold text-gray-800">💳 بطاقة ائتمانية</span>
+                    </label>
+                    <label className="flex items-center gap-3 p-3 bg-white/80 rounded-xl cursor-pointer hover:bg-white transition-colors duration-300">
+                      <input
+                        type="radio"
+                        name="paymentMethod"
+                        value="bank_transfer"
+                        checked={formData.paymentMethod === 'bank_transfer'}
+                        onChange={(e) => setFormData({ ...formData, paymentMethod: e.target.value as PaymentMethod })}
+                        className="w-5 h-5 text-blue-600"
+                      />
+                      <span className="font-bold text-gray-800">🏦 تحويل بنكي</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+              
+              {/* الملاحظات */}
+              <div className="relative">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-500 to-yellow-500 rounded-full"></div>
+                <div className="bg-gradient-to-br from-amber-50 to-yellow-50 rounded-3xl p-6 border-2 border-amber-200/50">
+                  <h3 className="font-black text-lg text-amber-800 mb-4 flex items-center gap-3">
+                    <span className="text-2xl">📝</span>
+                    ملاحظات إضافية
+                  </h3>
+                  <textarea
+                    value={formData.notes}
+                    onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                    className="w-full px-4 py-3 bg-white/80 border-2 border-amber-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 outline-none font-bold resize-none"
+                    rows={3}
+                    placeholder="أي ملاحظات خاصة للطلب..."
+                  />
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="flex justify-end gap-3 pt-4 border-t">
+          {/* أزرار الحفظ والإلغاء */}
+          <div className="flex gap-4 justify-end pt-6 border-t-2 border-gray-200">
             <button
               type="button"
               onClick={() => {
                 setIsModalOpen(false);
                 resetForm();
               }}
-              className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-8 py-3 bg-gray-500 text-white rounded-xl font-bold hover:bg-gray-600 transition-colors duration-300"
             >
               إلغاء
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors disabled:opacity-50"
+              className="group relative px-12 py-3 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white rounded-xl font-bold text-lg shadow-2xl shadow-purple-500/30 hover:shadow-purple-500/40 transition-all duration-500 hover:scale-105 disabled:opacity-50"
             >
-              {loading ? 'جاري الحفظ...' : selectedOrder ? 'تحديث' : 'إضافة'}
+              <div className="absolute inset-0 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-xl blur-lg opacity-0 group-hover:opacity-50 transition-opacity duration-500"></div>
+              <div className="relative flex items-center gap-3">
+                {loading ? (
+                  <>
+                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    جاري الحفظ...
+                  </>
+                ) : (
+                  <>
+                    <span>{selectedOrder ? '✏️ تحديث الطلب' : '➕ إضافة الطلب'}</span>
+                  </>
+                )}
+              </div>
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* عرض تفاصيل الطلب */}
+      {/* عرض تفاصيل الطلب الفخم */}
       <Modal
         isOpen={isViewModalOpen}
         onClose={() => {
@@ -549,63 +720,169 @@ const DeliveryOrdersPage: React.FC = () => {
         size="lg"
       >
         {selectedOrder && (
-          <div className="space-y-6">
-            <div className="bg-green-50 p-4 rounded-lg text-center">
-              <p className="text-sm text-gray-500">رقم الطلب</p>
-              <p className="text-2xl font-mono font-bold text-green-600">
-                {selectedOrder.orderNumber}
-              </p>
+          <div className="space-y-8">
+            {/* رأس الطلب */}
+            <div className="relative overflow-hidden bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 rounded-3xl p-6 text-white">
+              <div className="absolute inset-0 bg-white/10 backdrop-blur-3xl"></div>
+              <div className="relative text-center">
+                <h3 className="text-2xl font-black mb-2">🧾 تفاصيل الطلب</h3>
+                <div className="text-4xl font-mono font-black bg-white/20 inline-block px-6 py-3 rounded-2xl">
+                  {selectedOrder.orderNumber}
+                </div>
+                <p className="text-blue-200 mt-2 font-bold">
+                  {format(new Date(selectedOrder.createdAt), 'PPPP - HH:mm', { locale: ar })}
+                </p>
+              </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-6">
-              <div>
-                <h4 className="font-semibold text-gray-700 mb-3 border-b pb-2">المطعم</h4>
-                <p className="text-lg font-medium">{selectedOrder.restaurantName}</p>
-              </div>
-              <div>
-                <h4 className="font-semibold text-gray-700 mb-3 border-b pb-2">العميل</h4>
-                <div className="space-y-1 text-sm">
-                  <p>{selectedOrder.customerName}</p>
-                  <p className="text-gray-500">{selectedOrder.customerPhone}</p>
-                  <p className="text-gray-500">{selectedOrder.customerAddress}</p>
+            {/* معلومات المطعم والعميل */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="relative">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-orange-500 to-red-500 rounded-full"></div>
+                <div className="bg-gradient-to-br from-orange-50 to-red-50 rounded-3xl p-6 border-2 border-orange-200/50">
+                  <h4 className="font-black text-xl text-orange-800 mb-4 flex items-center gap-3">
+                    <span className="text-2xl">🏪</span>
+                    المطعم
+                  </h4>
+                  <p className="text-2xl font-black text-gray-800">{selectedOrder.restaurantName}</p>
                 </div>
               </div>
-            </div>
-
-            <div className="border-t pt-4">
-              <h4 className="font-semibold text-gray-700 mb-3">عناصر الطلب</h4>
-              <div className="bg-gray-50 rounded-lg p-4">
-                {selectedOrder.items.map((item, index) => (
-                  <div key={index} className="flex justify-between py-2 border-b last:border-0">
-                    <span>{item.name} × {item.quantity}</span>
-                    <span className="font-medium">{(item.price * item.quantity).toLocaleString()} ر.س</span>
+              
+              <div className="relative">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full"></div>
+                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-3xl p-6 border-2 border-green-200/50">
+                  <h4 className="font-black text-xl text-green-800 mb-4 flex items-center gap-3">
+                    <span className="text-2xl">👤</span>
+                    العميل
+                  </h4>
+                  <div className="space-y-3">
+                    <p className="text-xl font-bold text-gray-800">{selectedOrder.customerName}</p>
+                    <p className="font-mono font-bold bg-white/80 px-3 py-2 rounded-lg text-green-700">
+                      📞 {selectedOrder.customerPhone}
+                    </p>
+                    <p className="text-sm font-bold text-gray-600 bg-white/80 px-3 py-2 rounded-lg">
+                      📍 {selectedOrder.customerAddress}
+                    </p>
                   </div>
-                ))}
-                <div className="flex justify-between py-2 border-t mt-2">
-                  <span>رسوم التوصيل</span>
-                  <span>{selectedOrder.deliveryFee.toLocaleString()} ر.س</span>
-                </div>
-                <div className="flex justify-between py-2 font-bold text-lg">
-                  <span>المجموع</span>
-                  <span className="text-green-600">{selectedOrder.total.toLocaleString()} ر.س</span>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
-              <div className="bg-gray-50 p-3 rounded-lg text-center">
-                <p className="text-gray-500 text-sm">الحالة</p>
-                <StatusBadge status={selectedOrder.status} type="delivery" />
-              </div>
-              <div className="bg-gray-50 p-3 rounded-lg text-center">
-                <p className="text-gray-500 text-sm">الدفع</p>
-                <StatusBadge status={selectedOrder.paymentStatus} type="payment" />
-              </div>
-              <div className="bg-gray-50 p-3 rounded-lg text-center">
-                <p className="text-gray-500 text-sm">السائق</p>
-                <p className="font-medium">{selectedOrder.driverName || 'غير محدد'}</p>
+            {/* عناصر الطلب */}
+            <div className="relative">
+              <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"></div>
+              <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl p-6 border-2 border-purple-200/50">
+                <h4 className="font-black text-xl text-purple-800 mb-6 flex items-center gap-3">
+                  <span className="text-2xl">🛒</span>
+                  عناصر الطلب
+                </h4>
+                
+                <div className="space-y-3">
+                  {selectedOrder.items.map((item, index) => (
+                    <div key={index} className="flex justify-between items-center p-4 bg-white/80 rounded-2xl border border-purple-200">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 text-white rounded-xl flex items-center justify-center font-bold">
+                          {index + 1}
+                        </div>
+                        <div>
+                          <p className="font-bold text-lg text-gray-800">{item.name}</p>
+                          <p className="text-sm text-purple-600 font-bold">
+                            الكمية: {item.quantity} × {item.price.toFixed(2)} ر.س
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-2xl font-black bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                        {(item.price * item.quantity).toFixed(2)} ر.س
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* ملخص الأسعار */}
+                <div className="mt-6 space-y-3">
+                  <div className="flex justify-between items-center p-4 bg-white/80 rounded-2xl">
+                    <span className="font-bold text-gray-700">المجموع الفرعي:</span>
+                    <span className="font-black text-xl text-gray-800">{selectedOrder.subtotal.toFixed(2)} ر.س</span>
+                  </div>
+                  <div className="flex justify-between items-center p-4 bg-white/80 rounded-2xl">
+                    <span className="font-bold text-gray-700">رسوم التوصيل:</span>
+                    <span className="font-black text-xl text-blue-600">{selectedOrder.deliveryFee.toFixed(2)} ر.س</span>
+                  </div>
+                  <div className="flex justify-between items-center p-6 bg-gradient-to-r from-green-500 to-emerald-600 rounded-2xl text-white">
+                    <span className="font-black text-xl">الإجمالي النهائي:</span>
+                    <span className="font-black text-3xl">{selectedOrder.total.toFixed(2)} ر.س</span>
+                  </div>
+                </div>
               </div>
             </div>
+
+            {/* معلومات إضافية */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl opacity-10 group-hover:opacity-20 transition-opacity duration-300"></div>
+                <div className="relative bg-white rounded-2xl p-6 border-2 border-blue-200 text-center">
+                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                    <span className="text-2xl">📊</span>
+                  </div>
+                  <p className="text-sm font-bold text-gray-600 mb-2">حالة الطلب</p>
+                  <StatusBadge status={selectedOrder.status} type="delivery" />
+                </div>
+              </div>
+              
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl opacity-10 group-hover:opacity-20 transition-opacity duration-300"></div>
+                <div className="relative bg-white rounded-2xl p-6 border-2 border-green-200 text-center">
+                  <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                    <span className="text-2xl">💳</span>
+                  </div>
+                  <p className="text-sm font-bold text-gray-600 mb-2">حالة الدفع</p>
+                  <StatusBadge status={selectedOrder.paymentStatus} type="payment" />
+                  <p className="text-xs font-bold text-gray-500 mt-2">
+                    {selectedOrder.paymentMethod === 'cash' && '💵 نقدي'}
+                    {selectedOrder.paymentMethod === 'card' && '💳 بطاقة'}
+                    {selectedOrder.paymentMethod === 'bank_transfer' && '🏦 تحويل'}
+                    {selectedOrder.paymentMethod === 'wallet' && '📱 محفظة'}
+                  </p>
+                </div>
+              </div>
+              
+              <div className="relative group">
+                <div className="absolute inset-0 bg-gradient-to-r from-amber-500 to-orange-500 rounded-2xl opacity-10 group-hover:opacity-20 transition-opacity duration-300"></div>
+                <div className="relative bg-white rounded-2xl p-6 border-2 border-amber-200 text-center">
+                  <div className="w-16 h-16 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl mx-auto mb-4 flex items-center justify-center">
+                    <span className="text-2xl">🚗</span>
+                  </div>
+                  <p className="text-sm font-bold text-gray-600 mb-2">السائق</p>
+                  {selectedOrder.driverName ? (
+                    <div>
+                      <p className="font-bold text-lg text-amber-700">{selectedOrder.driverName}</p>
+                      <p className="text-xs text-amber-600 font-bold">✅ معيَّن</p>
+                    </div>
+                  ) : (
+                    <div>
+                      <p className="font-bold text-gray-500">غير محدد</p>
+                      <p className="text-xs text-gray-400 font-bold">⏳ في الانتظار</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* الملاحظات إذا وجدت */}
+            {selectedOrder.notes && (
+              <div className="relative">
+                <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full"></div>
+                <div className="bg-gradient-to-br from-indigo-50 to-purple-50 rounded-3xl p-6 border-2 border-indigo-200/50">
+                  <h4 className="font-black text-xl text-indigo-800 mb-4 flex items-center gap-3">
+                    <span className="text-2xl">📝</span>
+                    ملاحظات
+                  </h4>
+                  <p className="bg-white/80 p-4 rounded-2xl font-bold text-gray-700 leading-relaxed">
+                    {selectedOrder.notes}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </Modal>

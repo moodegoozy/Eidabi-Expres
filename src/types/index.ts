@@ -59,7 +59,6 @@ export interface Restaurant {
   phone: string;
   address: string;
   category: 'restaurant' | 'grocery'; // مطعم أو تموينات
-  commissionRate: number; // نسبة العمولة
   isActive: boolean;
   createdAt: Date;
 }
@@ -109,6 +108,7 @@ export interface Driver {
   phone: string;
   vehicleType: string;
   vehicleNumber: string;
+  commissionRate: number; // نسبة عمولة المندوب (من رسوم التوصيل)
   isAvailable: boolean;
   isActive: boolean;
   createdAt: Date;

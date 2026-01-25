@@ -36,7 +36,7 @@ const ShippingDashboard: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header مُحسّن */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 rounded-2xl p-5 sm:p-7 shadow-xl shadow-blue-500/20">
+      <div className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 rounded-2xl p-5 sm:p-7 shadow-xl shadow-blue-500/20">
         {/* خلفية زخرفية */}
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-40 h-40 bg-white rounded-full blur-3xl"></div>
@@ -63,7 +63,7 @@ const ShippingDashboard: React.FC = () => {
       </div>
 
       {/* الإحصائيات */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
         <StatsCard
           title="إجمالي الشحنات"
           value={stats.total}
@@ -90,7 +90,7 @@ const ShippingDashboard: React.FC = () => {
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
         <div className="relative">
           <StatsCard
             title="عناصر منخفضة المخزون"

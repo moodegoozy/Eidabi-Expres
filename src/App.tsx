@@ -1,6 +1,13 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppProvider } from './contexts/AppContext';
+import { AuthProvider } from './contexts/AuthContext';
+
+// Auth Components
+import ProtectedRoute from './components/auth/ProtectedRoute';
+import LoginPage from './pages/auth/LoginPage';
+import UnauthorizedPage from './pages/auth/UnauthorizedPage';
+import SetupPage from './pages/auth/SetupPage';
 
 // Layouts
 import MainLayout from './layouts/MainLayout';
@@ -25,40 +32,69 @@ import DeliveryFinancesPage from './pages/delivery/DeliveryFinancesPage';
 import DeliveryReportsPage from './pages/delivery/DeliveryReportsPage';
 import DeliverySettingsPage from './pages/delivery/DeliverySettingsPage';
 
+// Driver Pages
+import DriverDashboard from './pages/driver/DriverDashboard';
+
 const App: React.FC = () => {
   return (
-    <AppProvider>
-      <BrowserRouter>
-        <Routes>
-          {/* Home Page */}
-          <Route path="/" element={<HomePage />} />
+    <AuthProvider>
+      <AppProvider>
+        <BrowserRouter>
+          <Routes>
+            {/* صفحات المصادقة */}
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/setup" element={<SetupPage />} />
+            <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
-          {/* Shipping Section */}
-          <Route path="/shipping" element={<MainLayout section="shipping" />}>
-            <Route index element={<ShippingDashboard />} />
-            <Route path="shipments" element={<ShipmentsPage />} />
-            <Route path="warehouse" element={<WarehousePage />} />
-            <Route path="finances" element={<ShippingFinancesPage />} />
-            <Route path="reports" element={<ShippingReportsPage />} />
-            <Route path="settings" element={<ShippingSettingsPage />} />
-          </Route>
+            {/* صفحة المندوب - للمندوبين فقط */}
+            <Route path="/driver" element={
+              <ProtectedRoute allowedRoles={['driver']}>
+                <DriverDashboard />
+              </ProtectedRoute>
+            } />
 
-          {/* Delivery Section */}
-          <Route path="/delivery" element={<MainLayout section="delivery" />}>
-            <Route index element={<DeliveryDashboard />} />
-            <Route path="orders" element={<DeliveryOrdersPage />} />
-            <Route path="restaurants" element={<RestaurantsPage />} />
-            <Route path="drivers" element={<DriversPage />} />
-            <Route path="finances" element={<DeliveryFinancesPage />} />
-            <Route path="reports" element={<DeliveryReportsPage />} />
-            <Route path="settings" element={<DeliverySettingsPage />} />
-          </Route>
+            {/* الصفحة الرئيسية - للمدير والموظف فقط */}
+            <Route path="/" element={
+              <ProtectedRoute allowedRoles={['admin', 'employee']}>
+                <HomePage />
+              </ProtectedRoute>
+            } />
 
-          {/* Catch all */}
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </AppProvider>
+            {/* قسم الشحنات - للمدير فقط */}
+            <Route path="/shipping" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <MainLayout section="shipping" />
+              </ProtectedRoute>
+            }>
+              <Route index element={<ShippingDashboard />} />
+              <Route path="shipments" element={<ShipmentsPage />} />
+              <Route path="warehouse" element={<WarehousePage />} />
+              <Route path="finances" element={<ShippingFinancesPage />} />
+              <Route path="reports" element={<ShippingReportsPage />} />
+              <Route path="settings" element={<ShippingSettingsPage />} />
+            </Route>
+
+            {/* قسم التوصيل - للمدير والموظف */}
+            <Route path="/delivery" element={
+              <ProtectedRoute allowedRoles={['admin', 'employee']}>
+                <MainLayout section="delivery" />
+              </ProtectedRoute>
+            }>
+              <Route index element={<DeliveryDashboard />} />
+              <Route path="orders" element={<DeliveryOrdersPage />} />
+              <Route path="restaurants" element={<RestaurantsPage />} />
+              <Route path="drivers" element={<DriversPage />} />
+              <Route path="finances" element={<DeliveryFinancesPage />} />
+              <Route path="reports" element={<DeliveryReportsPage />} />
+              <Route path="settings" element={<DeliverySettingsPage />} />
+            </Route>
+
+            {/* توجيه أي مسار غير موجود */}
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AppProvider>
+    </AuthProvider>
   );
 };
 

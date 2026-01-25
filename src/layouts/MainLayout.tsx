@@ -79,16 +79,14 @@ const MainLayout: React.FC<MainLayoutProps> = ({ section }) => {
       
       {/* Main Content */}
       <main 
-        className="min-h-[calc(100vh-80px)] transition-all duration-300"
+        className="min-h-[calc(100vh-80px)] transition-all duration-300 pt-24 lg:pt-28 pb-8"
         style={{ 
           marginRight: isMobile ? 0 : sidebarWidth,
-          paddingLeft: '1rem',
-          paddingRight: '1rem',
-          paddingTop: '1.5rem',
-          paddingBottom: '1.5rem'
+          paddingLeft: '1.5rem',
+          paddingRight: '1.5rem',
         }}
       >
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-full">
           <Outlet />
         </div>
       </main>

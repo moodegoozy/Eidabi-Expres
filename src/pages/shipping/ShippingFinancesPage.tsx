@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, TrendingUp, TrendingDown, DollarSign } from 'lucide-react';
+import { Plus, TrendingUp, TrendingDown, Wallet, PiggyBank, Receipt, Sparkles, ArrowUpRight, ArrowDownRight, Trash2 } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { transactionsService } from '../../services/firebaseService';
 import Modal from '../../components/common/Modal';
@@ -68,120 +68,191 @@ const ShippingFinancesPage: React.FC = () => {
   const expenseCategories = ['رواتب', 'إيجار', 'وقود', 'صيانة', 'مستلزمات', 'أخرى'];
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">الحسابات المالية - الشحنات</h1>
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-        >
-          <Plus size={20} />
-          <span>إضافة معاملة</span>
-        </button>
+    <div className="space-y-8">
+      {/* الهيدر الفخم */}
+      <div className="relative bg-gradient-to-l from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8 text-white shadow-2xl">
+        <div className="absolute inset-0 bg-black/10 rounded-2xl"></div>
+        <div className="absolute top-0 left-0 w-40 h-40 bg-white/10 rounded-full -translate-x-20 -translate-y-20 blur-2xl"></div>
+        <div className="absolute bottom-0 right-0 w-60 h-60 bg-white/10 rounded-full translate-x-20 translate-y-20 blur-3xl"></div>
+        
+        <div className="relative flex items-center justify-between flex-wrap gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+              <Wallet size={32} className="text-white" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold mb-1">الحسابات المالية</h1>
+              <p className="text-white/80">إدارة شاملة لإيرادات ومصروفات الشحنات</p>
+            </div>
+          </div>
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="flex items-center gap-2 px-6 py-3 bg-white text-blue-700 rounded-xl hover:bg-blue-50 transition-all shadow-lg hover:shadow-xl font-semibold"
+          >
+            <Plus size={20} />
+            <span>إضافة معاملة</span>
+          </button>
+        </div>
       </div>
 
-      {/* الإحصائيات المالية */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-white rounded-xl shadow-sm border p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500 mb-1">إجمالي الإيرادات</p>
-              <p className="text-2xl font-bold text-green-600">
-                {totalIncome.toLocaleString()} ر.س
-              </p>
+      {/* الإحصائيات المالية - بطاقات فخمة */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* إجمالي الإيرادات */}
+        <div className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 p-6 border border-gray-100">
+          <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-green-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div className="relative">
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/30 group-hover:scale-110 transition-transform">
+                <TrendingUp size={26} className="text-white" />
+              </div>
+              <div className="flex items-center gap-1 text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full text-sm font-medium">
+                <Sparkles size={14} />
+                <span>إيرادات</span>
+              </div>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-green-100 flex items-center justify-center text-green-600">
-              <TrendingUp size={24} />
-            </div>
+            <p className="text-4xl font-bold bg-gradient-to-l from-emerald-600 to-green-600 bg-clip-text text-transparent mb-1">
+              {totalIncome.toLocaleString()}
+            </p>
+            <p className="text-gray-500 font-medium">إجمالي الإيرادات (ر.س)</p>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500 mb-1">إجمالي المصروفات</p>
-              <p className="text-2xl font-bold text-red-600">
-                {totalExpenses.toLocaleString()} ر.س
-              </p>
+        {/* إجمالي المصروفات */}
+        <div className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 p-6 border border-gray-100">
+          <div className="absolute inset-0 bg-gradient-to-br from-red-500/5 to-rose-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div className="relative">
+            <div className="flex items-center justify-between mb-4">
+              <div className="w-14 h-14 bg-gradient-to-br from-red-500 to-rose-600 rounded-xl flex items-center justify-center shadow-lg shadow-red-500/30 group-hover:scale-110 transition-transform">
+                <TrendingDown size={26} className="text-white" />
+              </div>
+              <div className="flex items-center gap-1 text-red-600 bg-red-50 px-3 py-1 rounded-full text-sm font-medium">
+                <TrendingDown size={14} />
+                <span>مصروفات</span>
+              </div>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-red-100 flex items-center justify-center text-red-600">
-              <TrendingDown size={24} />
-            </div>
+            <p className="text-4xl font-bold bg-gradient-to-l from-red-600 to-rose-600 bg-clip-text text-transparent mb-1">
+              {totalExpenses.toLocaleString()}
+            </p>
+            <p className="text-gray-500 font-medium">إجمالي المصروفات (ر.س)</p>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm border p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-500 mb-1">صافي الربح</p>
-              <p className={`text-2xl font-bold ${netProfit >= 0 ? 'text-blue-600' : 'text-red-600'}`}>
-                {netProfit.toLocaleString()} ر.س
-              </p>
+        {/* صافي الربح */}
+        <div className="group relative bg-white rounded-2xl shadow-lg hover:shadow-2xl transition-all duration-500 p-6 border border-gray-100">
+          <div className={`absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity ${
+            netProfit >= 0 ? 'bg-gradient-to-br from-blue-500/5 to-indigo-500/5' : 'bg-gradient-to-br from-orange-500/5 to-red-500/5'
+          }`}></div>
+          <div className="relative">
+            <div className="flex items-center justify-between mb-4">
+              <div className={`w-14 h-14 rounded-xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform ${
+                netProfit >= 0 
+                  ? 'bg-gradient-to-br from-blue-500 to-indigo-600 shadow-blue-500/30' 
+                  : 'bg-gradient-to-br from-orange-500 to-red-600 shadow-orange-500/30'
+              }`}>
+                <PiggyBank size={26} className="text-white" />
+              </div>
+              <div className={`flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium ${
+                netProfit >= 0 ? 'text-blue-600 bg-blue-50' : 'text-orange-600 bg-orange-50'
+              }`}>
+                {netProfit >= 0 ? <TrendingUp size={14} /> : <TrendingDown size={14} />}
+                <span>{netProfit >= 0 ? 'ربح' : 'خسارة'}</span>
+              </div>
             </div>
-            <div className="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center text-blue-600">
-              <DollarSign size={24} />
-            </div>
+            <p className={`text-4xl font-bold bg-clip-text text-transparent mb-1 ${
+              netProfit >= 0 
+                ? 'bg-gradient-to-l from-blue-600 to-indigo-600' 
+                : 'bg-gradient-to-l from-orange-600 to-red-600'
+            }`}>
+              {netProfit.toLocaleString()}
+            </p>
+            <p className="text-gray-500 font-medium">صافي الربح (ر.س)</p>
           </div>
         </div>
       </div>
 
       {/* جدول المعاملات */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
-        <div className="p-4 border-b">
-          <h2 className="text-lg font-semibold text-gray-900">سجل المعاملات</h2>
+      <div className="bg-white rounded-2xl shadow-lg border border-gray-100">
+        <div className="p-6 border-b border-gray-100">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center">
+              <Receipt size={20} className="text-white" />
+            </div>
+            <div>
+              <h2 className="text-xl font-bold text-gray-800">سجل المعاملات</h2>
+              <p className="text-sm text-gray-500">جميع المعاملات المالية للشحنات</p>
+            </div>
+          </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50 border-b">
+            <thead className="bg-gradient-to-l from-gray-50 to-gray-100">
               <tr>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">النوع</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">الفئة</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">الوصف</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">المبلغ</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">التاريخ</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">الإجراءات</th>
+                <th className="px-6 py-4 text-right text-sm font-bold text-gray-600">النوع</th>
+                <th className="px-6 py-4 text-right text-sm font-bold text-gray-600">الفئة</th>
+                <th className="px-6 py-4 text-right text-sm font-bold text-gray-600">الوصف</th>
+                <th className="px-6 py-4 text-right text-sm font-bold text-gray-600">المبلغ</th>
+                <th className="px-6 py-4 text-right text-sm font-bold text-gray-600">التاريخ</th>
+                <th className="px-6 py-4 text-right text-sm font-bold text-gray-600">الإجراءات</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-gray-100">
               {shippingTransactions.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-gray-500">
-                    لا توجد معاملات مالية بعد
+                  <td colSpan={6} className="px-6 py-12 text-center">
+                    <div className="flex flex-col items-center gap-3">
+                      <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
+                        <Receipt size={32} className="text-gray-400" />
+                      </div>
+                      <p className="text-gray-500 font-medium">لا توجد معاملات مالية بعد</p>
+                      <button
+                        onClick={() => setIsModalOpen(true)}
+                        className="text-blue-600 hover:text-blue-700 font-semibold flex items-center gap-1"
+                      >
+                        <Plus size={16} />
+                        إضافة معاملة جديدة
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ) : (
                 shippingTransactions.map((transaction) => (
-                  <tr key={transaction.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  <tr key={transaction.id} className="hover:bg-gradient-to-l hover:from-gray-50 hover:to-white transition-colors">
+                    <td className="px-6 py-4">
+                      <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold ${
                         transaction.type === 'income'
-                          ? 'bg-green-100 text-green-800'
-                          : 'bg-red-100 text-red-800'
+                          ? 'bg-gradient-to-l from-emerald-100 to-green-100 text-emerald-700'
+                          : 'bg-gradient-to-l from-red-100 to-rose-100 text-red-700'
                       }`}>
+                        {transaction.type === 'income' ? <ArrowUpRight size={14} /> : <ArrowDownRight size={14} />}
                         {transaction.type === 'income' ? 'إيراد' : 'مصروف'}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">
-                      {transaction.category}
+                    <td className="px-6 py-4">
+                      <span className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded-lg font-medium text-sm">
+                        {transaction.category}
+                      </span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">
+                    <td className="px-6 py-4 text-gray-700 max-w-xs truncate">
                       {transaction.description}
                     </td>
-                    <td className={`px-4 py-3 text-sm font-semibold ${
-                      transaction.type === 'income' ? 'text-green-600' : 'text-red-600'
-                    }`}>
-                      {transaction.type === 'income' ? '+' : '-'}
-                      {transaction.amount.toLocaleString()} ر.س
+                    <td className="px-6 py-4">
+                      <span className={`font-bold text-lg ${
+                        transaction.type === 'income' ? 'text-emerald-600' : 'text-red-600'
+                      }`}>
+                        {transaction.type === 'income' ? '+' : '-'}
+                        {transaction.amount.toLocaleString()}
+                      </span>
+                      <span className="text-gray-400 text-sm mr-1">ر.س</span>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-500">
+                    <td className="px-6 py-4 text-gray-500 text-sm">
                       {format(new Date(transaction.createdAt), 'dd/MM/yyyy HH:mm', { locale: ar })}
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-6 py-4">
                       <button
                         onClick={() => handleDelete(transaction.id)}
-                        className="text-red-600 hover:text-red-800 text-sm"
+                        className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
                       >
-                        حذف
+                        <Trash2 size={18} />
                       </button>
                     </td>
                   </tr>
@@ -202,42 +273,52 @@ const ShippingFinancesPage: React.FC = () => {
         title="إضافة معاملة مالية"
         size="md"
       >
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">نوع المعاملة</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-3">نوع المعاملة</label>
             <div className="flex gap-4">
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className={`flex-1 flex items-center justify-center gap-2 p-4 rounded-xl cursor-pointer border-2 transition-all ${
+                formData.type === 'income' 
+                  ? 'border-emerald-500 bg-emerald-50 text-emerald-700' 
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}>
                 <input
                   type="radio"
                   name="type"
                   value="income"
                   checked={formData.type === 'income'}
                   onChange={() => setFormData({ ...formData, type: 'income', category: '' })}
-                  className="text-blue-600"
+                  className="hidden"
                 />
-                <span className="text-green-600 font-medium">إيراد</span>
+                <ArrowUpRight size={20} />
+                <span className="font-semibold">إيراد</span>
               </label>
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className={`flex-1 flex items-center justify-center gap-2 p-4 rounded-xl cursor-pointer border-2 transition-all ${
+                formData.type === 'expense' 
+                  ? 'border-red-500 bg-red-50 text-red-700' 
+                  : 'border-gray-200 hover:border-gray-300'
+              }`}>
                 <input
                   type="radio"
                   name="type"
                   value="expense"
                   checked={formData.type === 'expense'}
                   onChange={() => setFormData({ ...formData, type: 'expense', category: '' })}
-                  className="text-blue-600"
+                  className="hidden"
                 />
-                <span className="text-red-600 font-medium">مصروف</span>
+                <ArrowDownRight size={20} />
+                <span className="font-semibold">مصروف</span>
               </label>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">الفئة</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">الفئة</label>
             <select
               required
               value={formData.category}
               onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
             >
               <option value="">اختر الفئة</option>
               {(formData.type === 'income' ? incomeCategories : expenseCategories).map(cat => (
@@ -247,7 +328,7 @@ const ShippingFinancesPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">المبلغ (ر.س)</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">المبلغ (ر.س)</label>
             <input
               type="number"
               min="0"
@@ -255,18 +336,19 @@ const ShippingFinancesPage: React.FC = () => {
               required
               value={formData.amount}
               onChange={(e) => setFormData({ ...formData, amount: parseFloat(e.target.value) || 0 })}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">الوصف</label>
+            <label className="block text-sm font-semibold text-gray-700 mb-2">الوصف</label>
             <textarea
               required
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all resize-none"
               rows={3}
+              placeholder="أدخل وصف المعاملة..."
             />
           </div>
 
@@ -274,16 +356,16 @@ const ShippingFinancesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors"
+              className="px-6 py-3 text-gray-700 bg-gray-100 rounded-xl hover:bg-gray-200 transition-colors font-semibold"
             >
               إلغاء
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors disabled:opacity-50"
+              className="px-6 py-3 bg-gradient-to-l from-blue-600 to-indigo-600 text-white rounded-xl hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg shadow-blue-500/30 font-semibold disabled:opacity-50"
             >
-              {loading ? 'جاري الحفظ...' : 'إضافة'}
+              {loading ? 'جاري الحفظ...' : 'إضافة المعاملة'}
             </button>
           </div>
         </form>
