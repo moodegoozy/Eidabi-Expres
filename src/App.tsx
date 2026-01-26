@@ -86,7 +86,11 @@ const App: React.FC = () => {
               <Route path="drivers" element={<DriversPage />} />
               <Route path="finances" element={<DeliveryFinancesPage />} />
               <Route path="reports" element={<DeliveryReportsPage />} />
-              <Route path="settings" element={<DeliverySettingsPage />} />
+              <Route path="settings" element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <DeliverySettingsPage />
+                </ProtectedRoute>
+              } />
             </Route>
 
             {/* توجيه أي مسار غير موجود */}

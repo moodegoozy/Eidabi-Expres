@@ -16,6 +16,7 @@ import {
   Sparkles,
   X
 } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface SidebarProps {
   section: 'shipping' | 'delivery';
@@ -26,25 +27,28 @@ interface SidebarProps {
 
 const Sidebar: React.FC<SidebarProps> = ({ section, isCollapsed, onToggle, isMobile = false }) => {
   const shippingLinks = [
-    { to: '/shipping', icon: LayoutDashboard, label: 'لوحة التحكم' },
-    { to: '/shipping/shipments', icon: Package, label: 'الشحنات' },
-    { to: '/shipping/warehouse', icon: Warehouse, label: 'المستودع' },
-    { to: '/shipping/finances', icon: DollarSign, label: 'الحسابات' },
-    { to: '/shipping/reports', icon: BarChart3, label: 'التقارير' },
-    { to: '/shipping/settings', icon: Settings, label: 'الإعدادات' },
+    { to: '/shipping', icon: LayoutDashboard, label: 'لوحة التحكم', adminOnly: false },
+    { to: '/shipping/shipments', icon: Package, label: 'الشحنات', adminOnly: false },
+    { to: '/shipping/warehouse', icon: Warehouse, label: 'المستودع', adminOnly: false },
+    { to: '/shipping/finances', icon: DollarSign, label: 'الحسابات', adminOnly: false },
+    { to: '/shipping/reports', icon: BarChart3, label: 'التقارير', adminOnly: false },
+    { to: '/shipping/settings', icon: Settings, label: 'الإعدادات', adminOnly: true },
   ];
 
   const deliveryLinks = [
-    { to: '/delivery', icon: LayoutDashboard, label: 'لوحة التحكم' },
-    { to: '/delivery/orders', icon: ShoppingBag, label: 'الطلبات' },
-    { to: '/delivery/restaurants', icon: UtensilsCrossed, label: 'المطاعم والتموينات' },
-    { to: '/delivery/drivers', icon: Truck, label: 'السائقين' },
-    { to: '/delivery/finances', icon: DollarSign, label: 'الحسابات' },
-    { to: '/delivery/reports', icon: BarChart3, label: 'التقارير' },
-    { to: '/delivery/settings', icon: Settings, label: 'الإعدادات' },
+    { to: '/delivery', icon: LayoutDashboard, label: 'لوحة التحكم', adminOnly: false },
+    { to: '/delivery/orders', icon: ShoppingBag, label: 'الطلبات', adminOnly: false },
+    { to: '/delivery/restaurants', icon: UtensilsCrossed, label: 'المطاعم والتموينات', adminOnly: false },
+    { to: '/delivery/drivers', icon: Truck, label: 'السائقين', adminOnly: false },
+    { to: '/delivery/finances', icon: DollarSign, label: 'الحسابات', adminOnly: false },
+    { to: '/delivery/reports', icon: BarChart3, label: 'التقارير', adminOnly: false },
+    { to: '/delivery/settings', icon: Settings, label: 'الإعدادات', adminOnly: true },
   ];
 
-  const links = section === 'shipping' ? shippingLinks : deliveryLinks;
+  const { isAdmin } = useAuth();
+  const allLinks = section === 'shipping' ? shippingLinks : deliveryLinks;
+  // فلترة الروابط - إخفاء الإعدادات للموظف
+  const links = allLinks.filter(link => !link.adminOnly || isAdmin());
   const isShipping = section === 'shipping';
 
   return (

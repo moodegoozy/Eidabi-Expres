@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Package, UtensilsCrossed, Bell, RefreshCw, Search, Menu, X, Check } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Package, UtensilsCrossed, Bell, RefreshCw, Search, Menu, X, Check, LogOut, User, Settings } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
+import { useAuth } from '../../contexts/AuthContext';
 
 interface HeaderProps {
   onMenuClick?: () => void;
@@ -10,8 +11,11 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ onMenuClick, isMobile = false }) => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { refreshAll } = useApp();
+  const { currentUser, logout } = useAuth();
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const isShipping = location.pathname.startsWith('/shipping');
   const isDelivery = location.pathname.startsWith('/delivery');
@@ -20,6 +24,15 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick, isMobile = false }) => {
     setIsRefreshing(true);
     await refreshAll();
     setTimeout(() => setIsRefreshing(false), 1000);
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate('/login');
+    } catch (error) {
+      console.error('Error logging out:', error);
+    }
   };
 
   const notifications = [
@@ -176,15 +189,55 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick, isMobile = false }) => {
             
             <div className="w-px h-6 sm:h-8 bg-gray-200 mx-1 sm:mx-2 hidden sm:block"></div>
             
-            <button className="flex items-center gap-2 sm:gap-3 py-1.5 sm:py-2 px-2 sm:px-3 text-gray-600 hover:bg-gray-100 rounded-xl transition-all">
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-lg shadow-purple-500/20">
-                م
-              </div>
-              <div className="hidden lg:block text-right">
-                <p className="text-sm font-semibold text-gray-800">المدير</p>
-                <p className="text-[10px] text-gray-400">مسؤول النظام</p>
-              </div>
-            </button>
+            {/* قائمة المستخدم */}
+            <div className="relative">
+              <button 
+                onClick={() => setShowUserMenu(!showUserMenu)}
+                className="flex items-center gap-2 sm:gap-3 py-1.5 sm:py-2 px-2 sm:px-3 text-gray-600 hover:bg-gray-100 rounded-xl transition-all"
+              >
+                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-lg shadow-purple-500/20">
+                  {currentUser?.name?.charAt(0) || 'م'}
+                </div>
+                <div className="hidden lg:block text-right">
+                  <p className="text-sm font-semibold text-gray-800">{currentUser?.name || 'المستخدم'}</p>
+                  <p className="text-[10px] text-gray-400">
+                    {currentUser?.role === 'admin' ? 'مدير النظام' : currentUser?.role === 'employee' ? 'موظف' : 'مندوب'}
+                  </p>
+                </div>
+              </button>
+              
+              {/* قائمة المستخدم المنسدلة */}
+              {showUserMenu && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setShowUserMenu(false)}></div>
+                  <div className="absolute left-0 top-full mt-2 w-56 bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
+                    <div className="p-4 border-b border-gray-100 bg-gradient-to-l from-violet-50 to-purple-50">
+                      <p className="font-bold text-gray-900">{currentUser?.name || 'المستخدم'}</p>
+                      <p className="text-xs text-gray-500">{currentUser?.email}</p>
+                    </div>
+                    <div className="py-2">
+                      <button className="w-full flex items-center gap-3 px-4 py-2.5 text-gray-700 hover:bg-gray-50 transition-colors">
+                        <User size={18} className="text-gray-400" />
+                        <span className="text-sm">الملف الشخصي</span>
+                      </button>
+                      <button className="w-full flex items-center gap-3 px-4 py-2.5 text-gray-700 hover:bg-gray-50 transition-colors">
+                        <Settings size={18} className="text-gray-400" />
+                        <span className="text-sm">الإعدادات</span>
+                      </button>
+                    </div>
+                    <div className="border-t border-gray-100 py-2">
+                      <button 
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-3 px-4 py-2.5 text-red-600 hover:bg-red-50 transition-colors"
+                      >
+                        <LogOut size={18} />
+                        <span className="text-sm">تسجيل الخروج</span>
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </div>
