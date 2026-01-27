@@ -5,7 +5,7 @@ import Sidebar from '../components/common/Sidebar';
 import WhatsAppChat from '../components/common/WhatsAppChat';
 
 interface MainLayoutProps {
-  section: 'shipping' | 'delivery' | 'employees';
+  section: 'shipping' | 'delivery' | 'employees' | 'attendance';
 }
 
 const MainLayout: React.FC<MainLayoutProps> = ({ section }) => {

@@ -21,9 +21,19 @@ const ShippingReportsPage: React.FC = () => {
 
   const monthlyDelivered = monthlyShipments.filter(s => s.status === 'delivered').length;
 
-  const monthlyIncome = shippingTransactions
+  // حساب الإيرادات من مصدرين:
+  // 1. المعاملات اليدوية (transactions)
+  const transactionsIncome = shippingTransactions
     .filter(t => t.type === 'income' && isWithinInterval(new Date(t.createdAt), { start: monthStart, end: monthEnd }))
     .reduce((sum, t) => sum + t.amount, 0);
+  
+  // 2. إيرادات الشحنات المدفوعة (shipments)
+  const shipmentsRevenue = monthlyShipments
+    .filter(s => s.paymentStatus === 'paid')
+    .reduce((sum, s) => sum + s.price, 0);
+  
+  // إجمالي الإيرادات = معاملات + شحنات
+  const monthlyIncome = transactionsIncome + shipmentsRevenue;
 
   const monthlyExpenses = shippingTransactions
     .filter(t => t.type === 'expense' && isWithinInterval(new Date(t.createdAt), { start: monthStart, end: monthEnd }))

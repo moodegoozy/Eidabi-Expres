@@ -1,11 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Package, UtensilsCrossed, Truck, Warehouse, DollarSign, BarChart3, Sparkles, Shield, Clock, ArrowLeft, Star, Zap, Users } from 'lucide-react';
+import { Package, UtensilsCrossed, Truck, Warehouse, DollarSign, BarChart3, Sparkles, Shield, Clock, ArrowLeft, Star, Zap, Users, Calendar, MapPin } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import Logo from '../components/common/Logo';
 
 const HomePage: React.FC = () => {
-  const { isAdmin } = useAuth();
+  const { isAdmin, currentUser } = useAuth();
+  const isEmployee = currentUser?.role === 'employee';
+  const isDriver = currentUser?.role === 'driver';
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative" dir="rtl">
@@ -46,9 +48,9 @@ const HomePage: React.FC = () => {
           
           {/* Title */}
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-black text-white mb-3 tracking-tight">
-            العيدابي{' '}
+            نهج{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-cyan-400 to-purple-400">
-              اكسبرس
+              ستار
             </span>
           </h1>
           
@@ -62,6 +64,50 @@ const HomePage: React.FC = () => {
 
         {/* الأقسام الرئيسية */}
         <div className={`w-full max-w-5xl grid grid-cols-1 gap-4 sm:gap-6 mb-8 sm:mb-12 ${isAdmin() ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
+          {/* بطاقة تسجيل الحضور - للموظفين والمندوبين فقط */}
+          {(isEmployee || isDriver) && (
+            <Link
+              to="/my-attendance"
+              className="group relative bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl rounded-2xl p-5 sm:p-6 border border-white/10 hover:border-green-400/50 transition-all duration-300 hover:scale-[1.02]"
+            >
+              {/* Top Gradient Line */}
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-green-500 to-transparent opacity-50 group-hover:opacity-100 transition-opacity rounded-t-2xl"></div>
+              
+              <div className="flex flex-col">
+                {/* Icon */}
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-green-400 to-emerald-600 rounded-xl flex items-center justify-center mb-4 shadow-lg shadow-green-500/30 group-hover:scale-110 transition-transform">
+                  <Calendar className="text-white w-6 h-6 sm:w-7 sm:h-7" />
+                </div>
+                
+                <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">تسجيل الحضور</h2>
+                <p className="text-white/50 text-sm mb-4 leading-relaxed">
+                  سجّل حضورك وانصرافك بسهولة مع خريطة تفاعلية للتحقق من الموقع
+                </p>
+                
+                {/* Features Grid */}
+                <div className="grid grid-cols-2 gap-2 mb-4">
+                  {[
+                    { icon: Clock, label: 'حضور وانصراف' },
+                    { icon: MapPin, label: 'خريطة تفاعلية' },
+                    { icon: Shield, label: 'تحقق من الموقع' },
+                    { icon: BarChart3, label: 'سجل الحضور' },
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-center gap-2 text-white/70 bg-white/5 rounded-lg px-3 py-2 text-xs sm:text-sm">
+                      <item.icon size={14} className="text-green-400 flex-shrink-0" />
+                      <span>{item.label}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                {/* CTA */}
+                <div className="flex items-center gap-2 text-green-400 font-semibold text-sm mt-auto">
+                  <span>سجّل الآن</span>
+                  <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </div>
+            </Link>
+          )}
+          
           {/* قسم الشحنات والتخزين */}
           <Link
             to="/shipping"

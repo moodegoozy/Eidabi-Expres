@@ -1,11 +1,11 @@
 import React from 'react';
-import { ShoppingBag, Truck, DollarSign, Calendar, TrendingUp, Award, Store, Users, ChartBar, Target, Sparkles, Crown, Star } from 'lucide-react';
+import { ShoppingBag, Truck, DollarSign, Calendar, TrendingUp, Award, Store, Users, ChartBar, Target, Sparkles, Crown, Star, PiggyBank, TrendingDown } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { format, startOfMonth, endOfMonth, isWithinInterval } from 'date-fns';
 import { ar } from 'date-fns/locale';
 
 const DeliveryReportsPage: React.FC = () => {
-  const { deliveryOrders, restaurants, drivers } = useApp();
+  const { deliveryOrders, restaurants, drivers, transactions } = useApp();
 
   // إحصائيات الشهر الحالي
   const now = new Date();
@@ -25,6 +25,27 @@ const DeliveryReportsPage: React.FC = () => {
   const monthlyTotalSales = monthlyOrders
     .filter(o => o.status === 'delivered')
     .reduce((sum, o) => sum + o.total, 0);
+
+  // حساب الملخص المالي
+  const deliveryTransactions = transactions.filter(t => t.section === 'delivery');
+  
+  // الإيرادات من مصدرين:
+  // 1. المعاملات اليدوية (transactions)
+  const transactionsIncome = deliveryTransactions
+    .filter(t => t.type === 'income' && isWithinInterval(new Date(t.createdAt), { start: monthStart, end: monthEnd }))
+    .reduce((sum, t) => sum + t.amount, 0);
+  
+  // 2. إيرادات من رسوم التوصيل (deliveryOrders)
+  const deliveryFeesRevenue = monthlyDeliveryFees;
+  
+  // إجمالي الإيرادات = معاملات + رسوم توصيل
+  const monthlyIncome = transactionsIncome + deliveryFeesRevenue;
+  
+  const monthlyExpenses = deliveryTransactions
+    .filter(t => t.type === 'expense' && isWithinInterval(new Date(t.createdAt), { start: monthStart, end: monthEnd }))
+    .reduce((sum, t) => sum + t.amount, 0);
+  
+  const monthlyProfit = monthlyIncome - monthlyExpenses;
 
   // إحصائيات الحالات
   const statusStats = [
@@ -263,6 +284,63 @@ const DeliveryReportsPage: React.FC = () => {
             <div className="text-center">
               <p className="text-2xl font-bold text-gray-600">{totalOrders}</p>
               <p className="text-xs text-gray-500">إجمالي الطلبات</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* الملخص المالي الشهري */}
+      <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6">
+        <div className="flex items-center gap-3 mb-6">
+          <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-600 rounded-xl flex items-center justify-center">
+            <PiggyBank size={20} className="text-white" />
+          </div>
+          <h2 className="text-xl font-bold text-gray-800">الملخص المالي الشهري</h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* الإيرادات */}
+          <div className="relative group p-6 bg-gradient-to-br from-emerald-50 to-green-50 rounded-2xl border border-emerald-200 hover:shadow-lg transition-all">
+            <div className="absolute top-4 left-4 w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg opacity-80 group-hover:opacity-100 transition-opacity">
+              <TrendingUp size={24} className="text-white" />
+            </div>
+            <div className="text-center pt-8">
+              <p className="text-sm text-gray-600 mb-2 font-medium">الإيرادات</p>
+              <p className="text-3xl font-bold text-emerald-600">{monthlyIncome.toLocaleString()}</p>
+              <p className="text-sm text-gray-500 mt-1">ريال سعودي</p>
+            </div>
+          </div>
+
+          {/* المصروفات */}
+          <div className="relative group p-6 bg-gradient-to-br from-red-50 to-rose-50 rounded-2xl border border-red-200 hover:shadow-lg transition-all">
+            <div className="absolute top-4 left-4 w-12 h-12 bg-gradient-to-br from-red-500 to-rose-600 rounded-xl flex items-center justify-center shadow-lg opacity-80 group-hover:opacity-100 transition-opacity">
+              <TrendingDown size={24} className="text-white" />
+            </div>
+            <div className="text-center pt-8">
+              <p className="text-sm text-gray-600 mb-2 font-medium">المصروفات</p>
+              <p className="text-3xl font-bold text-red-600">{monthlyExpenses.toLocaleString()}</p>
+              <p className="text-sm text-gray-500 mt-1">ريال سعودي</p>
+            </div>
+          </div>
+
+          {/* صافي الربح */}
+          <div className={`relative group p-6 rounded-2xl border hover:shadow-lg transition-all ${
+            monthlyProfit >= 0 
+              ? 'bg-gradient-to-br from-amber-50 to-orange-50 border-amber-200' 
+              : 'bg-gradient-to-br from-orange-50 to-red-50 border-orange-200'
+          }`}>
+            <div className={`absolute top-4 left-4 w-12 h-12 rounded-xl flex items-center justify-center shadow-lg opacity-80 group-hover:opacity-100 transition-opacity ${
+              monthlyProfit >= 0 
+                ? 'bg-gradient-to-br from-amber-500 to-orange-600' 
+                : 'bg-gradient-to-br from-orange-500 to-red-600'
+            }`}>
+              <PiggyBank size={24} className="text-white" />
+            </div>
+            <div className="text-center pt-8">
+              <p className="text-sm text-gray-600 mb-2 font-medium">صافي الربح</p>
+              <p className={`text-3xl font-bold ${monthlyProfit >= 0 ? 'text-amber-600' : 'text-orange-600'}`}>
+                {monthlyProfit.toLocaleString()}
+              </p>
+              <p className="text-sm text-gray-500 mt-1">ريال سعودي</p>
             </div>
           </div>
         </div>

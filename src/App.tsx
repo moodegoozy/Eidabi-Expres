@@ -37,6 +37,7 @@ import DriverDashboard from './pages/driver/DriverDashboard';
 
 // Employee Pages
 import EmployeesPage from './pages/employees/EmployeesPage';
+import EmployeeAttendancePage from './pages/attendance/EmployeeAttendancePage';
 
 // Attendance Pages
 import AttendancePage from './pages/attendance/AttendancePage';
@@ -113,6 +114,15 @@ const App: React.FC = () => {
               </ProtectedRoute>
             }>
               <Route index element={<EmployeesPage />} />
+            </Route>
+
+            {/* صفحة تسجيل الحضور - للموظفين والمندوبين */}
+            <Route path="/my-attendance" element={
+              <ProtectedRoute allowedRoles={['employee', 'driver']}>
+                <MainLayout section="attendance" />
+              </ProtectedRoute>
+            }>
+              <Route index element={<EmployeeAttendancePage />} />
             </Route>
 
             {/* توجيه أي مسار غير موجود */}

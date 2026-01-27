@@ -16,12 +16,13 @@ import {
   Home,
   Sparkles,
   X,
-  Users
+  Users,
+  Calendar
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 
 interface SidebarProps {
-  section: 'shipping' | 'delivery' | 'employees';
+  section: 'shipping' | 'delivery' | 'employees' | 'attendance';
   isCollapsed: boolean;
   onToggle: () => void;
   isMobile?: boolean;
@@ -51,12 +52,17 @@ const Sidebar: React.FC<SidebarProps> = ({ section, isCollapsed, onToggle, isMob
     { to: '/employees', icon: Users, label: 'إدارة الموظفين', adminOnly: false },
   ];
 
+  const attendanceLinks = [
+    { to: '/my-attendance', icon: Calendar, label: 'تسجيل الحضور', adminOnly: false },
+  ];
+
   const { isAdmin } = useAuth();
-  const allLinks = section === 'shipping' ? shippingLinks : section === 'delivery' ? deliveryLinks : employeesLinks;
+  const allLinks = section === 'shipping' ? shippingLinks : section === 'delivery' ? deliveryLinks : section === 'attendance' ? attendanceLinks : employeesLinks;
   // فلترة الروابط - إخفاء الإعدادات للموظف
   const links = allLinks.filter(link => !link.adminOnly || isAdmin());
   const isShipping = section === 'shipping';
   const isEmployees = section === 'employees';
+  const isAttendance = section === 'attendance';
 
   return (
     <aside
@@ -71,13 +77,15 @@ const Sidebar: React.FC<SidebarProps> = ({ section, isCollapsed, onToggle, isMob
             ? 'bg-gradient-to-b from-slate-900 via-blue-900 to-slate-950'
             : isEmployees
             ? 'bg-gradient-to-b from-slate-900 via-purple-900 to-slate-950'
+            : isAttendance
+            ? 'bg-gradient-to-b from-slate-900 via-green-900 to-slate-950'
             : 'bg-gradient-to-b from-slate-900 via-orange-900 to-slate-950'
         }
       `}
     >
       {/* Decorative Top Glow */}
       <div className={`absolute top-0 left-0 w-full h-32 ${
-        isShipping ? 'bg-blue-500/10' : isEmployees ? 'bg-purple-500/10' : 'bg-orange-500/10'
+        isShipping ? 'bg-blue-500/10' : isEmployees ? 'bg-purple-500/10' : isAttendance ? 'bg-green-500/10' : 'bg-orange-500/10'
       } blur-3xl pointer-events-none`}></div>
       
       {/* Logo Section */}
@@ -95,7 +103,7 @@ const Sidebar: React.FC<SidebarProps> = ({ section, isCollapsed, onToggle, isMob
               <div>
                 <h2 className="font-bold text-white text-base sm:text-lg">نهج ستار</h2>
                 <p className="text-white/50 text-[10px] sm:text-xs">
-                  {isShipping ? 'قسم الشحنات والتخزين' : isEmployees ? 'إدارة الموظفين' : 'قسم توصيل الطلبات'}
+                  {isShipping ? 'قسم الشحنات والتخزين' : isEmployees ? 'إدارة الموظفين' : isAttendance ? 'تسجيل الحضور والانصراف' : 'قسم توصيل الطلبات'}
                 </p>
               </div>
             )}
@@ -125,6 +133,8 @@ const Sidebar: React.FC<SidebarProps> = ({ section, isCollapsed, onToggle, isMob
                 ? 'bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-400 hover:to-blue-500 text-white'
                 : isEmployees
                 ? 'bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-400 hover:to-purple-500 text-white'
+                : isAttendance
+                ? 'bg-gradient-to-r from-green-500 to-green-600 hover:from-green-400 hover:to-green-500 text-white'
                 : 'bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-400 hover:to-orange-500 text-white'
             }
           `}
@@ -156,6 +166,8 @@ const Sidebar: React.FC<SidebarProps> = ({ section, isCollapsed, onToggle, isMob
                         ? 'bg-gradient-to-r from-blue-500/30 to-blue-600/20 text-white shadow-lg shadow-blue-500/10 border border-blue-400/30' 
                         : isEmployees
                         ? 'bg-gradient-to-r from-purple-500/30 to-purple-600/20 text-white shadow-lg shadow-purple-500/10 border border-purple-400/30'
+                        : isAttendance
+                        ? 'bg-gradient-to-r from-green-500/30 to-green-600/20 text-white shadow-lg shadow-green-500/10 border border-green-400/30'
                         : 'bg-gradient-to-r from-orange-500/30 to-orange-600/20 text-white shadow-lg shadow-orange-500/10 border border-orange-400/30'
                     } backdrop-blur-sm`
                   : 'text-white/60 hover:text-white hover:bg-white/10 border border-transparent'
@@ -196,11 +208,13 @@ const Sidebar: React.FC<SidebarProps> = ({ section, isCollapsed, onToggle, isMob
                 ? 'bg-gradient-to-br from-blue-500/10 to-blue-600/5 border border-blue-400/20'
                 : isEmployees
                 ? 'bg-gradient-to-br from-purple-500/10 to-purple-600/5 border border-purple-400/20'
+                : isAttendance
+                ? 'bg-gradient-to-br from-green-500/10 to-green-600/5 border border-green-400/20'
                 : 'bg-gradient-to-br from-orange-500/10 to-orange-600/5 border border-orange-400/20'
             }
           `}>
             <div className="flex items-center gap-2 mb-2">
-              <Sparkles size={16} className={isShipping ? 'text-blue-400' : isEmployees ? 'text-purple-400' : 'text-orange-400'} />
+              <Sparkles size={16} className={isShipping ? 'text-blue-400' : isEmployees ? 'text-purple-400' : isAttendance ? 'text-green-400' : 'text-orange-400'} />
               <span className="text-white/80 text-xs sm:text-sm font-medium">نظام متكامل</span>
             </div>
             <p className="text-white/40 text-[10px] sm:text-xs leading-relaxed">
