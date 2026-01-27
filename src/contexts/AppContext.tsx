@@ -5,7 +5,9 @@ import type {
   Restaurant,
   DeliveryOrder,
   Driver,
-  Transaction
+  Transaction,
+  Employee,
+  Attendance
 } from '../types';
 import {
   shipmentsService,
@@ -13,7 +15,9 @@ import {
   restaurantsService,
   deliveryOrdersService,
   driversService,
-  transactionsService
+  transactionsService,
+  employeesService,
+  attendanceService
 } from '../services/firebaseService';
 
 interface AppContextType {
@@ -24,6 +28,8 @@ interface AppContextType {
   deliveryOrders: DeliveryOrder[];
   drivers: Driver[];
   transactions: Transaction[];
+  employees: Employee[];
+  attendance: Attendance[];
   
   // حالة التحميل
   loading: boolean;
@@ -35,11 +41,14 @@ interface AppContextType {
   refreshDeliveryOrders: () => Promise<void>;
   refreshDrivers: () => Promise<void>;
   refreshTransactions: () => Promise<void>;
+  refreshEmployees: () => Promise<void>;
+  refreshAttendance: () => Promise<void>;
   refreshAll: () => Promise<void>;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useApp = () => {
   const context = useContext(AppContext);
   if (!context) {
@@ -59,6 +68,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   const [deliveryOrders, setDeliveryOrders] = useState<DeliveryOrder[]>([]);
   const [drivers, setDrivers] = useState<Driver[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [attendance, setAttendance] = useState<Attendance[]>([]);
   const [loading, setLoading] = useState(true);
 
   const refreshShipments = async () => {
@@ -115,6 +126,24 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     }
   };
 
+  const refreshEmployees = async () => {
+    try {
+      const data = await employeesService.getAll();
+      setEmployees(data);
+    } catch (error) {
+      console.error('Error fetching employees:', error);
+    }
+  };
+
+  const refreshAttendance = async () => {
+    try {
+      const data = await attendanceService.getAll();
+      setAttendance(data);
+    } catch (error) {
+      console.error('Error fetching attendance:', error);
+    }
+  };
+
   const refreshAll = async () => {
     setLoading(true);
     try {
@@ -124,7 +153,9 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         refreshRestaurants(),
         refreshDeliveryOrders(),
         refreshDrivers(),
-        refreshTransactions()
+        refreshTransactions(),
+        refreshEmployees(),
+        refreshAttendance()
       ]);
     } finally {
       setLoading(false);
@@ -133,6 +164,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
 
   useEffect(() => {
     refreshAll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -144,6 +176,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         deliveryOrders,
         drivers,
         transactions,
+        employees,
+        attendance,
         loading,
         refreshShipments,
         refreshWarehouse,
@@ -151,6 +185,8 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
         refreshDeliveryOrders,
         refreshDrivers,
         refreshTransactions,
+        refreshEmployees,
+        refreshAttendance,
         refreshAll
       }}
     >

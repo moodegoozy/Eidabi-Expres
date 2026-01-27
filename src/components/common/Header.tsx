@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Package, UtensilsCrossed, Bell, RefreshCw, Search, Menu, X, Check, LogOut, User, Settings } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { useAuth } from '../../contexts/AuthContext';
+import Logo from './Logo';
 
 interface HeaderProps {
   onMenuClick?: () => void;
@@ -36,7 +37,7 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick, isMobile = false }) => {
   };
 
   const notifications = [
-    { id: 1, text: 'مرحباً بك في العيدابي اكسبرس', time: 'الآن', read: false },
+    { id: 1, text: 'مرحباً بك في نهج ستار', time: 'الآن', read: false },
     { id: 2, text: 'النظام جاهز للاستخدام', time: 'منذ دقيقة', read: true },
   ];
 
@@ -60,13 +61,10 @@ const Header: React.FC<HeaderProps> = ({ onMenuClick, isMobile = false }) => {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2 sm:gap-3 group">
             <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl blur-lg opacity-40 group-hover:opacity-60 transition-opacity"></div>
-              <div className="relative w-9 h-9 sm:w-10 sm:h-10 lg:w-12 lg:h-12 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 rounded-xl flex items-center justify-center shadow-lg shadow-purple-500/20">
-                <span className="text-white font-bold text-lg sm:text-xl lg:text-2xl">ع</span>
-              </div>
+              <Logo size="md" className="transition-all duration-500 group-hover:scale-110 group-hover:rotate-3" showShadow={true} />
             </div>
             <div className="hidden sm:block">
-              <span className="text-base sm:text-lg lg:text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">العيدابي اكسبرس</span>
+              <span className="text-base sm:text-lg lg:text-xl font-bold bg-gradient-to-r from-gray-900 to-gray-600 bg-clip-text text-transparent">نهج ستار</span>
               <p className="text-[10px] sm:text-xs text-gray-400 hidden md:block">نظام محاسبي متكامل</p>
             </div>
           </Link>

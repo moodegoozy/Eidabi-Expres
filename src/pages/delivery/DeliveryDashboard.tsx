@@ -20,13 +20,13 @@ const DeliveryDashboard: React.FC = () => {
     availableDrivers: drivers.filter(d => d.isAvailable && d.isActive).length
   }), [deliveryOrders, restaurants, drivers]);
 
-  // حساب إيرادات اليوم (رسوم التوصيل فقط - عمولة المندوب تُخصم)
+  // حساب إيرادات اليوم (من الطلبات المدفوعة فقط)
   const todayRevenue = useMemo(() => {
     const today = new Date();
     return deliveryOrders
       .filter(o => {
         const orderDate = new Date(o.createdAt);
-        return orderDate.toDateString() === today.toDateString() && o.status === 'delivered';
+        return orderDate.toDateString() === today.toDateString() && o.paymentStatus === 'paid';
       })
       .reduce((sum, o) => {
         // حساب عمولة المندوب من رسوم التوصيل

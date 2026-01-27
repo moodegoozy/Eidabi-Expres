@@ -3,7 +3,8 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../../config/firebase';
-import { Truck, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+import Logo from '../../components/common/Logo';
 
 const LoginPage: React.FC = () => {
   const { currentUser, loading, error, login, clearError } = useAuth();
@@ -77,10 +78,12 @@ const LoginPage: React.FC = () => {
       <div className="relative w-full max-w-md">
         {/* الشعار والعنوان */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-orange-500 to-red-600 rounded-2xl shadow-2xl mb-4">
-            <Truck className="w-10 h-10 text-white" />
+          <div className="inline-flex items-center justify-center mb-6 animate-fade-in">
+            <div className="relative group">
+              <Logo size="xl" showShadow={true} className="animate-float" />
+            </div>
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">العيدابي اكسبرس</h1>
+          <h1 className="text-3xl font-bold text-white mb-2">نهج ستار</h1>
           <p className="text-gray-400">نظام إدارة التوصيل</p>
         </div>
 

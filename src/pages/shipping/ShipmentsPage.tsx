@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
-import { Plus, Edit, Trash2, Eye, Search, Filter } from 'lucide-react';
+import { Plus, Edit, Trash2, Eye, Search, Filter, DollarSign, Package } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import type { Shipment, ShipmentStatus } from '../../types';
 import { shipmentsService, generateTrackingNumber } from '../../services/firebaseService';
 import Modal from '../../components/common/Modal';
+import PaymentStatusModal from '../../components/common/PaymentStatusModal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
+import AlertDialog from '../../components/common/AlertDialog';
 import StatusBadge from '../../components/common/StatusBadge';
+import { useDialog } from '../../hooks/useDialog';
 import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 
@@ -12,10 +16,12 @@ const ShipmentsPage: React.FC = () => {
   const { shipments, refreshShipments } = useApp();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [selectedShipment, setSelectedShipment] = useState<Shipment | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<ShipmentStatus | 'all'>('all');
   const [loading, setLoading] = useState(false);
+  const { alertState, showAlert, hideAlert, confirmState, showConfirm, hideConfirm, handleConfirm } = useDialog();
 
   const [formData, setFormData] = useState({
     senderName: '',
@@ -89,22 +95,31 @@ const ShipmentsPage: React.FC = () => {
       resetForm();
     } catch (error) {
       console.error('Error saving shipment:', error);
-      alert('حدث خطأ أثناء حفظ الشحنة');
+      showAlert({ message: 'حدث خطأ أثناء حفظ الشحنة', type: 'error' });
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('هل أنت متأكد من حذف هذه الشحنة؟')) return;
-
-    try {
-      await shipmentsService.delete(id);
-      await refreshShipments();
-    } catch (error) {
-      console.error('Error deleting shipment:', error);
-      alert('حدث خطأ أثناء حذف الشحنة');
-    }
+    showConfirm(
+      {
+        title: 'تأكيد الحذف',
+        message: 'هل أنت متأكد من حذف هذه الشحنة؟\n\nلا يمكن التراجع عن هذا الإجراء.',
+        confirmText: 'حذف',
+        cancelText: 'إلغاء',
+        type: 'danger'
+      },
+      async () => {
+        try {
+          await shipmentsService.delete(id);
+          await refreshShipments();
+        } catch (error) {
+          console.error('Error deleting shipment:', error);
+          showAlert({ message: 'حدث خطأ أثناء حذف الشحنة', type: 'error' });
+        }
+      }
+    );
   };
 
   const handleStatusUpdate = async (id: string, status: ShipmentStatus) => {
@@ -116,6 +131,35 @@ const ShipmentsPage: React.FC = () => {
       await refreshShipments();
     } catch (error) {
       console.error('Error updating status:', error);
+    }
+  };
+
+  const handlePaymentStatusUpdate = async (invoiceUrl?: string) => {
+    if (!selectedShipment) return;
+    
+    try {
+      await shipmentsService.update(selectedShipment.id, {
+        paymentStatus: 'paid',
+        paidAt: new Date(),
+        ...(invoiceUrl ? { invoiceUrl } : {})
+      });
+      await refreshShipments();
+    } catch (error) {
+      console.error('Error updating payment status:', error);
+      throw error;
+    }
+  };
+
+  // إرسال الشحنة إلى المستودع مباشرة
+  const handleSendToWarehouse = async (id: string) => {
+    try {
+      await shipmentsService.update(id, {
+        status: 'in_warehouse'
+      });
+      await refreshShipments();
+    } catch (error) {
+      console.error('Error sending to warehouse:', error);
+      showAlert({ message: 'حدث خطأ أثناء إرسال الشحنة للمستودع', type: 'error' });
     }
   };
 
@@ -144,130 +188,225 @@ const ShipmentsPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-black bg-gradient-to-r from-gray-900 via-blue-900 to-purple-900 bg-clip-text text-transparent">
-          إدارة الشحنات
-        </h1>
-        <button
-          onClick={() => handleOpenModal()}
-          className="group relative flex items-center gap-2.5 px-6 py-3.5 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white rounded-2xl font-bold shadow-2xl shadow-blue-500/50 transition-all duration-500 hover:scale-105 hover:shadow-blue-500/70 hover:-translate-y-1 overflow-hidden"
-        >
-          <div className="absolute inset-0 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-          <Plus size={22} className="relative z-10 transition-transform duration-500 group-hover:rotate-90" />
-          <span className="relative z-10">شحنة جديدة</span>
-          <div className="absolute top-0 left-0 w-full h-full bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 skew-x-12"></div>
-        </button>
-      </div>
-
-      {/* شريط البحث والتصفية */}
-      <div className="flex flex-col md:flex-row gap-4">
-        <div className="flex-1 relative">
-          <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
-          <input
-            type="text"
-            placeholder="بحث برقم التتبع أو اسم المرسل أو المستلم..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pr-10 pl-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
-          />
+    <div className="space-y-8 animate-fade-in">
+      {/* Header فخم جداً */}
+      <div className="relative bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-700 rounded-3xl p-8 shadow-2xl overflow-hidden">
+        {/* خلفية زخرفية متحركة */}
+        <div className="absolute inset-0 opacity-20">
+          <div className="absolute -top-12 -right-12 w-56 h-56 bg-white rounded-full blur-3xl animate-pulse"></div>
+          <div className="absolute -bottom-8 -left-8 w-72 h-72 bg-white rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+          <div className="absolute top-1/2 left-1/3 w-40 h-40 bg-white rounded-full blur-2xl animate-pulse" style={{ animationDelay: '0.5s' }}></div>
         </div>
-        <div className="flex items-center gap-2">
-          <Filter size={20} className="text-gray-400" />
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as ShipmentStatus | 'all')}
-            className="px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+        
+        <div className="relative flex items-center justify-between">
+          <div className="flex items-center gap-6">
+            <div className="w-24 h-24 bg-white/20 backdrop-blur-xl rounded-3xl flex items-center justify-center shadow-2xl border border-white/30">
+              <svg className="w-14 h-14 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-5xl font-black text-white mb-3 drop-shadow-lg">إدارة الشحنات</h1>
+              <p className="text-cyan-100 text-xl font-bold flex items-center gap-2">
+                متابعة شاملة لجميع الشحنات - {filteredShipments.length} من {shipments.length} شحنة
+              </p>
+            </div>
+          </div>
+          
+          <button
+            onClick={() => handleOpenModal()}
+            className="group relative flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-orange-500 via-red-500 to-pink-500 text-white rounded-2xl font-black text-xl shadow-2xl shadow-orange-500/50 transition-all duration-500 hover:scale-105 hover:shadow-orange-500/70 overflow-hidden"
           >
-            {statusOptions.map(option => (
-              <option key={option.value} value={option.value}>{option.label}</option>
-            ))}
-          </select>
+            <div className="absolute inset-0 bg-gradient-to-r from-orange-400 via-red-400 to-pink-400 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <Plus size={28} className="relative z-10 transition-transform duration-500 group-hover:rotate-180" />
+            <span className="relative z-10">شحنة جديدة</span>
+            <div className="absolute top-0 left-0 w-full h-full bg-white/20 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700 skew-x-12"></div>
+          </button>
         </div>
       </div>
 
-      {/* جدول الشحنات */}
-      <div className="bg-white rounded-xl shadow-sm border overflow-hidden">
+      {/* شريط البحث والتصفية الفخم */}
+      <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 p-6">
+        <div className="flex flex-col lg:flex-row gap-6">
+          <div className="flex-1 relative group">
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-100 to-cyan-100 rounded-2xl opacity-0 group-hover:opacity-50 transition-opacity duration-300"></div>
+            <Search className="absolute right-4 top-1/2 -translate-y-1/2 text-blue-500 z-10" size={24} />
+            <input
+              type="text"
+              placeholder="🔍 بحث برقم التتبع أو اسم المرسل أو المستلم..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="relative w-full pr-14 pl-6 py-4 bg-gradient-to-r from-blue-50 to-cyan-50 border-2 border-blue-200 rounded-2xl focus:ring-4 focus:ring-blue-500/30 focus:border-blue-500 outline-none transition-all duration-300 font-bold text-lg placeholder:text-blue-400"
+            />
+          </div>
+          
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 bg-gradient-to-r from-purple-50 to-pink-50 px-6 py-4 rounded-2xl border-2 border-purple-200">
+              <Filter size={24} className="text-purple-600" />
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as ShipmentStatus | 'all')}
+                className="bg-transparent border-none outline-none font-black text-lg text-purple-700 cursor-pointer"
+              >
+                {statusOptions.map(option => (
+                  <option key={option.value} value={option.value} className="font-bold">
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* جدول الشحنات الفخم */}
+      <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden">
+        <div className="bg-gradient-to-r from-gray-50 to-slate-50 px-6 py-5 border-b-2 border-gray-200">
+          <h3 className="text-2xl font-black text-gray-800 flex items-center gap-3">
+            <div className="w-3 h-3 bg-blue-500 rounded-full animate-pulse"></div>
+            قائمة الشحنات
+            <span className="text-sm bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full font-black ml-2">
+              {filteredShipments.length}
+            </span>
+          </h3>
+        </div>
+        
         <div className="overflow-x-auto">
           <table className="w-full">
-            <thead className="bg-gray-50 border-b">
+            <thead className="bg-gradient-to-r from-slate-100 to-gray-100">
               <tr>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">رقم التتبع</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">المرسل</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">المستلم</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">الحالة</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">الدفع</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">السعر</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">التاريخ</th>
-                <th className="px-4 py-3 text-right text-sm font-semibold text-gray-600">الإجراءات</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">رقم التتبع</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">المرسل</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">المستلم</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">الحالة</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">الدفع</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">السعر</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">التاريخ</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">الإجراءات</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody className="divide-y divide-gray-100">
               {filteredShipments.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gray-500">
-                    لا توجد شحنات
+                  <td colSpan={8} className="px-6 py-20 text-center">
+                    <div className="flex flex-col items-center gap-4">
+                      <div className="w-32 h-32 bg-gradient-to-br from-gray-100 to-gray-200 rounded-3xl flex items-center justify-center">
+                        <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                        </svg>
+                      </div>
+                      <div className="text-center">
+                        <p className="text-2xl font-black text-gray-500">لا توجد شحنات</p>
+                        <p className="text-gray-400 mt-2 font-bold">ابدأ بإضافة شحنة جديدة</p>
+                      </div>
+                    </div>
                   </td>
                 </tr>
               ) : (
-                filteredShipments.map((shipment) => (
-                  <tr key={shipment.id} className="hover:bg-gray-50">
-                    <td className="px-4 py-3 text-sm font-mono text-blue-600">
-                      {shipment.trackingNumber}
+                filteredShipments.map((shipment, index) => (
+                  <tr key={shipment.id} className="group hover:bg-gradient-to-r hover:from-blue-50/30 hover:to-cyan-50/30 transition-all duration-300">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-600 text-white rounded-xl flex items-center justify-center font-black text-sm shadow-lg">
+                          {index + 1}
+                        </div>
+                        <span className="font-mono font-black text-blue-600 bg-blue-50 px-3 py-1.5 rounded-lg">
+                          {shipment.trackingNumber}
+                        </span>
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">
-                      <div>{shipment.senderName}</div>
-                      <div className="text-xs text-gray-400">{shipment.senderPhone}</div>
+                    <td className="px-6 py-4">
+                      <div className="space-y-1">
+                        <div className="font-black text-gray-800">{shipment.senderName}</div>
+                        <div className="text-sm text-gray-500 font-mono bg-gray-50 px-2 py-0.5 rounded inline-block">
+                          {shipment.senderPhone}
+                        </div>
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-700">
-                      <div>{shipment.receiverName}</div>
-                      <div className="text-xs text-gray-400">{shipment.receiverPhone}</div>
+                    <td className="px-6 py-4">
+                      <div className="space-y-1">
+                        <div className="font-black text-gray-800">{shipment.receiverName}</div>
+                        <div className="text-sm text-gray-500 font-mono bg-gray-50 px-2 py-0.5 rounded inline-block">
+                          {shipment.receiverPhone}
+                        </div>
+                      </div>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-6 py-4">
                       <select
                         value={shipment.status}
                         onChange={(e) => handleStatusUpdate(shipment.id, e.target.value as ShipmentStatus)}
-                        className="text-xs border rounded px-2 py-1 focus:ring-2 focus:ring-blue-500 outline-none"
+                        className="bg-gradient-to-r from-purple-50 to-pink-50 border-2 border-purple-200 rounded-xl px-3 py-2 focus:ring-2 focus:ring-purple-500 outline-none font-black text-sm transition-all duration-300 hover:shadow-lg"
                       >
                         {statusOptions.filter(o => o.value !== 'all').map(option => (
-                          <option key={option.value} value={option.value}>{option.label}</option>
+                          <option key={option.value} value={option.value} className="font-bold">
+                            {option.label}
+                          </option>
                         ))}
                       </select>
                     </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={shipment.paymentStatus} type="payment" />
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <StatusBadge status={shipment.paymentStatus} type="payment" />
+                        {shipment.paymentStatus !== 'paid' && (
+                          <button
+                            onClick={() => {
+                              setSelectedShipment(shipment);
+                              setIsPaymentModalOpen(true);
+                            }}
+                            className="group relative p-2 bg-gradient-to-br from-emerald-500 to-green-600 text-white rounded-xl hover:shadow-lg hover:shadow-emerald-500/30 transition-all duration-300 hover:scale-110"
+                            title="تحديث حالة الدفع"
+                          >
+                            <DollarSign size={18} className="transition-transform duration-300 group-hover:scale-110" />
+                          </button>
+                        )}
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-sm font-semibold text-gray-900">
-                      {shipment.price.toLocaleString()} ر.س
+                    <td className="px-6 py-4">
+                      <div className="font-black text-2xl bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
+                        {shipment.price} ر.س
+                      </div>
                     </td>
-                    <td className="px-4 py-3 text-sm text-gray-500">
-                      {format(new Date(shipment.createdAt), 'dd/MM/yyyy', { locale: ar })}
+                    <td className="px-6 py-4">
+                      <div className="text-sm font-bold text-gray-600 bg-gray-50 px-3 py-1.5 rounded-lg">
+                        {format(new Date(shipment.createdAt), 'dd/MM/yyyy', { locale: ar })}
+                      </div>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        {/* زر إرسال للمستودع - يظهر فقط للشحنات pending أو received */}
+                        {(shipment.status === 'pending' || shipment.status === 'received') && (
+                          <button
+                            onClick={() => handleSendToWarehouse(shipment.id)}
+                            className="group/btn relative w-11 h-11 bg-gradient-to-br from-teal-500 to-emerald-600 text-white rounded-xl hover:shadow-lg hover:shadow-teal-500/30 transition-all duration-300 hover:scale-110 flex items-center justify-center"
+                            title="إرسال للمستودع"
+                          >
+                            <Package size={20} className="transition-transform duration-300 group-hover/btn:scale-110" />
+                            <div className="absolute inset-0 bg-white/20 opacity-0 group-hover/btn:opacity-100 rounded-xl transition-opacity duration-300"></div>
+                          </button>
+                        )}
                         <button
                           onClick={() => {
                             setSelectedShipment(shipment);
                             setIsViewModalOpen(true);
                           }}
-                          className="p-1 text-gray-600 hover:bg-gray-100 rounded"
-                          title="عرض"
+                          className="group/btn relative w-11 h-11 bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-xl hover:shadow-lg hover:shadow-blue-500/30 transition-all duration-300 hover:scale-110 flex items-center justify-center"
                         >
-                          <Eye size={18} />
+                          <Eye size={20} className="transition-transform duration-300 group-hover/btn:scale-110" />
+                          <div className="absolute inset-0 bg-white/20 opacity-0 group-hover/btn:opacity-100 rounded-xl transition-opacity duration-300"></div>
                         </button>
                         <button
                           onClick={() => handleOpenModal(shipment)}
-                          className="p-1 text-blue-600 hover:bg-blue-50 rounded"
-                          title="تعديل"
+                          className="group/btn relative w-11 h-11 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-xl hover:shadow-lg hover:shadow-amber-500/30 transition-all duration-300 hover:scale-110 flex items-center justify-center"
                         >
-                          <Edit size={18} />
+                          <Edit size={20} className="transition-transform duration-300 group-hover/btn:rotate-12" />
+                          <div className="absolute inset-0 bg-white/20 opacity-0 group-hover/btn:opacity-100 rounded-xl transition-opacity duration-300"></div>
                         </button>
                         <button
                           onClick={() => handleDelete(shipment.id)}
-                          className="p-1 text-red-600 hover:bg-red-50 rounded"
-                          title="حذف"
+                          className="group/btn relative w-11 h-11 bg-gradient-to-br from-red-500 to-pink-600 text-white rounded-xl hover:shadow-lg hover:shadow-red-500/30 transition-all duration-300 hover:scale-110 flex items-center justify-center"
                         >
-                          <Trash2 size={18} />
+                          <Trash2 size={20} className="transition-transform duration-300 group-hover/btn:scale-110" />
+                          <div className="absolute inset-0 bg-white/20 opacity-0 group-hover/btn:opacity-100 rounded-xl transition-opacity duration-300"></div>
                         </button>
                       </div>
                     </td>
@@ -499,6 +638,40 @@ const ShipmentsPage: React.FC = () => {
           </div>
         )}
       </Modal>
+
+      {/* Modal تغيير حالة الدفع */}
+      <PaymentStatusModal
+        isOpen={isPaymentModalOpen}
+        onClose={() => {
+          setIsPaymentModalOpen(false);
+          setSelectedShipment(null);
+        }}
+        onConfirm={handlePaymentStatusUpdate}
+        itemId={selectedShipment?.id || ''}
+        itemType="shipment"
+        currentAmount={selectedShipment?.price || 0}
+      />
+
+      {/* نوافذ التأكيد والتنبيه */}
+      <ConfirmDialog
+        isOpen={confirmState.isOpen}
+        onClose={hideConfirm}
+        onConfirm={handleConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        type={confirmState.type}
+      />
+      
+      <AlertDialog
+        isOpen={alertState.isOpen}
+        onClose={hideAlert}
+        title={alertState.title}
+        message={alertState.message}
+        type={alertState.type}
+        confirmText={alertState.confirmText}
+      />
     </div>
   );
 };

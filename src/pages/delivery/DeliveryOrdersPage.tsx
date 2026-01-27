@@ -1,10 +1,14 @@
 import React, { useState } from 'react';
-import { Plus, Edit, Trash2, Eye, Search, Filter } from 'lucide-react';
+import { Plus, Edit, Trash2, Eye, Search, Filter, DollarSign } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import type { DeliveryOrder, DeliveryStatus, OrderItem, PaymentMethod } from '../../types';
 import { deliveryOrdersService, generateOrderNumber } from '../../services/firebaseService';
 import Modal from '../../components/common/Modal';
+import PaymentStatusModal from '../../components/common/PaymentStatusModal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
+import AlertDialog from '../../components/common/AlertDialog';
 import StatusBadge from '../../components/common/StatusBadge';
+import { useDialog } from '../../hooks/useDialog';
 import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 
@@ -12,10 +16,12 @@ const DeliveryOrdersPage: React.FC = () => {
   const { deliveryOrders, restaurants, drivers, refreshDeliveryOrders } = useApp();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isViewModalOpen, setIsViewModalOpen] = useState(false);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<DeliveryOrder | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<DeliveryStatus | 'all'>('all');
   const [loading, setLoading] = useState(false);
+  const { alertState, showAlert, hideAlert, confirmState, showConfirm, hideConfirm, handleConfirm } = useDialog();
 
   const [formData, setFormData] = useState<{
     restaurantId: string;
@@ -136,22 +142,31 @@ const DeliveryOrdersPage: React.FC = () => {
       resetForm();
     } catch (error) {
       console.error('Error saving order:', error);
-      alert('حدث خطأ أثناء حفظ الطلب');
+      showAlert({ message: 'حدث خطأ أثناء حفظ الطلب', type: 'error' });
     } finally {
       setLoading(false);
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm('هل أنت متأكد من حذف هذا الطلب؟')) return;
-
-    try {
-      await deliveryOrdersService.delete(id);
-      await refreshDeliveryOrders();
-    } catch (error) {
-      console.error('Error deleting order:', error);
-      alert('حدث خطأ أثناء حذف الطلب');
-    }
+  const handleDelete = (order: DeliveryOrder) => {
+    showConfirm(
+      {
+        title: 'تأكيد الحذف',
+        message: `هل أنت متأكد من حذف الطلب رقم "${order.orderNumber}"?\n\nلا يمكن التراجع عن هذا الإجراء.`,
+        confirmText: 'حذف',
+        cancelText: 'إلغاء',
+        type: 'danger'
+      },
+      async () => {
+        try {
+          await deliveryOrdersService.delete(order.id);
+          await refreshDeliveryOrders();
+        } catch (error) {
+          console.error('Error deleting order:', error);
+          showAlert({ message: 'حدث خطأ أثناء حذف الطلب', type: 'error' });
+        }
+      }
+    );
   };
 
   const handleStatusUpdate = async (id: string, status: DeliveryStatus) => {
@@ -163,6 +178,22 @@ const DeliveryOrdersPage: React.FC = () => {
       await refreshDeliveryOrders();
     } catch (error) {
       console.error('Error updating status:', error);
+    }
+  };
+
+  const handlePaymentStatusUpdate = async (invoiceUrl?: string) => {
+    if (!selectedOrder) return;
+    
+    try {
+      await deliveryOrdersService.update(selectedOrder.id, {
+        paymentStatus: 'paid',
+        paidAt: new Date(),
+        ...(invoiceUrl ? { invoiceUrl } : {})
+      });
+      await refreshDeliveryOrders();
+    } catch (error) {
+      console.error('Error updating payment status:', error);
+      throw error;
     }
   };
 
@@ -281,6 +312,7 @@ const DeliveryOrdersPage: React.FC = () => {
                 <th className="px-6 py-4 text-right text-sm font-black text-gray-800">العميل</th>
                 <th className="px-6 py-4 text-right text-sm font-black text-gray-800">السائق</th>
                 <th className="px-6 py-4 text-right text-sm font-black text-gray-800">الحالة</th>
+                <th className="px-6 py-4 text-right text-sm font-black text-gray-800">حالة الدفع</th>
                 <th className="px-6 py-4 text-right text-sm font-black text-gray-800">المجموع</th>
                 <th className="px-6 py-4 text-right text-sm font-black text-gray-800">الوقت</th>
                 <th className="px-6 py-4 text-right text-sm font-black text-gray-800">الإجراءات</th>
@@ -289,7 +321,7 @@ const DeliveryOrdersPage: React.FC = () => {
             <tbody className="divide-y divide-gray-100">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-16 text-center">
+                  <td colSpan={9} className="px-6 py-16 text-center">
                     <div className="flex flex-col items-center gap-4">
                       <div className="w-24 h-24 bg-gradient-to-br from-gray-100 to-gray-200 rounded-3xl flex items-center justify-center">
                         <svg className="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -351,6 +383,23 @@ const DeliveryOrdersPage: React.FC = () => {
                       </select>
                     </td>
                     <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <StatusBadge status={order.paymentStatus} type="payment" />
+                        {order.paymentStatus !== 'paid' && (
+                          <button
+                            onClick={() => {
+                              setSelectedOrder(order);
+                              setIsPaymentModalOpen(true);
+                            }}
+                            className="group relative p-2 bg-gradient-to-br from-emerald-500 to-green-600 text-white rounded-xl hover:shadow-lg hover:shadow-emerald-500/30 transition-all duration-300 hover:scale-110"
+                            title="تحديث حالة الدفع"
+                          >
+                            <DollarSign size={18} className="transition-transform duration-300 group-hover:scale-110" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
                       <div className="font-black text-xl bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
                         {order.total.toLocaleString()} ر.س
                       </div>
@@ -380,7 +429,7 @@ const DeliveryOrdersPage: React.FC = () => {
                           <div className="absolute inset-0 bg-white/20 opacity-0 group-hover/btn:opacity-100 rounded-xl transition-opacity duration-300"></div>
                         </button>
                         <button
-                          onClick={() => handleDelete(order.id)}
+                          onClick={() => handleDelete(order)}
                           className="group/btn relative w-10 h-10 bg-gradient-to-br from-red-500 to-pink-600 text-white rounded-xl hover:shadow-lg hover:shadow-red-500/30 transition-all duration-300 hover:scale-110 flex items-center justify-center"
                         >
                           <Trash2 size={18} className="transition-transform duration-300 group-hover/btn:scale-110" />
@@ -886,6 +935,40 @@ const DeliveryOrdersPage: React.FC = () => {
           </div>
         )}
       </Modal>
+
+      {/* نافذة تحديث حالة الدفع الفخمة */}
+      <PaymentStatusModal
+        isOpen={isPaymentModalOpen}
+        onClose={() => {
+          setIsPaymentModalOpen(false);
+          setSelectedOrder(null);
+        }}
+        onConfirm={handlePaymentStatusUpdate}
+        currentAmount={selectedOrder?.total || 0}
+        itemType="delivery"
+        itemId={selectedOrder?.id || ''}
+      />
+
+      {/* نوافذ التأكيد والتنبيه */}
+      <ConfirmDialog
+        isOpen={confirmState.isOpen}
+        onClose={hideConfirm}
+        onConfirm={handleConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        type={confirmState.type}
+      />
+      
+      <AlertDialog
+        isOpen={alertState.isOpen}
+        onClose={hideAlert}
+        title={alertState.title}
+        message={alertState.message}
+        type={alertState.type}
+        confirmText={alertState.confirmText}
+      />
     </div>
   );
 };

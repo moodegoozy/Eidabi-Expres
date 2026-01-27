@@ -18,6 +18,7 @@ import {
   Navigation
 } from 'lucide-react';
 import { format } from 'date-fns';
+import Logo from '../../components/common/Logo';
 import { ar } from 'date-fns/locale';
 
 type TabType = 'active' | 'archive';
@@ -112,11 +113,11 @@ const DriverDashboard: React.FC = () => {
         <div style={{ maxWidth: '672px', marginLeft: 'auto', marginRight: 'auto', paddingLeft: '1rem', paddingRight: '1rem', paddingTop: '1rem', paddingBottom: '1rem' }}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-white/20 backdrop-blur rounded-xl flex items-center justify-center">
-                <Truck className="w-7 h-7" />
+              <div className="relative">
+                <Logo size="md" showShadow={true} />
               </div>
               <div>
-                <h1 className="font-bold text-xl">العيدابي اكسبرس</h1>
+                <h1 className="font-bold text-xl">نهج ستار</h1>
                 <p className="text-orange-100 text-sm">مرحباً، {currentUser?.name}</p>
               </div>
             </div>

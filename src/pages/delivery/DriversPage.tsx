@@ -4,12 +4,16 @@ import { useApp } from '../../contexts/AppContext';
 import type { Driver } from '../../types';
 import { driversService } from '../../services/firebaseService';
 import Modal from '../../components/common/Modal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
+import AlertDialog from '../../components/common/AlertDialog';
+import { useDialog } from '../../hooks/useDialog';
 
 const DriversPage: React.FC = () => {
   const { drivers, refreshDrivers } = useApp();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedDriver, setSelectedDriver] = useState<Driver | null>(null);
   const [loading, setLoading] = useState(false);
+  const { alertState, showAlert, hideAlert, confirmState, showConfirm, hideConfirm, handleConfirm } = useDialog();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -70,21 +74,31 @@ const DriversPage: React.FC = () => {
       resetForm();
     } catch (error) {
       console.error('Error saving driver:', error);
-      alert('حدث خطأ أثناء الحفظ');
+      showAlert({ message: 'حدث خطأ أثناء الحفظ', type: 'error' });
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('هل أنت متأكد من الحذف؟')) return;
-
-    try {
-      await driversService.delete(id);
-      await refreshDrivers();
-    } catch (error) {
-      console.error('Error deleting driver:', error);
-    }
+    showConfirm(
+      {
+        title: 'تأكيد الحذف',
+        message: 'هل أنت متأكد من الحذف؟\n\nلا يمكن التراجع عن هذا الإجراء.',
+        confirmText: 'حذف',
+        cancelText: 'إلغاء',
+        type: 'danger'
+      },
+      async () => {
+        try {
+          await driversService.delete(id);
+          await refreshDrivers();
+        } catch (error) {
+          console.error('Error deleting driver:', error);
+          showAlert({ message: 'حدث خطأ أثناء الحذف', type: 'error' });
+        }
+      }
+    );
   };
 
   const handleToggleAvailable = async (id: string, isAvailable: boolean) => {
@@ -498,6 +512,27 @@ const DriversPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      {/* نوافذ التأكيد والتنبيه */}
+      <ConfirmDialog
+        isOpen={confirmState.isOpen}
+        onClose={hideConfirm}
+        onConfirm={handleConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        type={confirmState.type}
+      />
+      
+      <AlertDialog
+        isOpen={alertState.isOpen}
+        onClose={hideAlert}
+        title={alertState.title}
+        message={alertState.message}
+        type={alertState.type}
+        confirmText={alertState.confirmText}
+      />
     </div>
   );
 };

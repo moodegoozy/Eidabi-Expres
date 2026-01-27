@@ -2,9 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import Header from '../components/common/Header';
 import Sidebar from '../components/common/Sidebar';
+import WhatsAppChat from '../components/common/WhatsAppChat';
 
 interface MainLayoutProps {
-  section: 'shipping' | 'delivery';
+  section: 'shipping' | 'delivery' | 'employees';
 }
 
 const MainLayout: React.FC<MainLayoutProps> = ({ section }) => {
@@ -90,6 +91,9 @@ const MainLayout: React.FC<MainLayoutProps> = ({ section }) => {
           <Outlet />
         </div>
       </main>
+
+      {/* زر واتساب ويب للمراسلات */}
+      <WhatsAppChat position="bottom-left" />
     </div>
   );
 };

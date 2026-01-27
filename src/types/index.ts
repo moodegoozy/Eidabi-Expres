@@ -21,6 +21,8 @@ export interface Shipment {
   status: ShipmentStatus;
   price: number;
   paymentStatus: PaymentStatus;
+  invoiceUrl?: string;
+  paidAt?: Date;
   createdAt: Date;
   updatedAt: Date;
   deliveredAt?: Date;
@@ -78,6 +80,8 @@ export interface DeliveryOrder {
   status: DeliveryStatus;
   paymentMethod: PaymentMethod;
   paymentStatus: PaymentStatus;
+  invoiceUrl?: string;
+  paidAt?: Date;
   driverId?: string;
   driverName?: string;
   createdAt: Date;
@@ -140,4 +144,60 @@ export interface DashboardStats {
   completedDeliveryOrders: number;
   todayRevenue: number;
   monthlyRevenue: number;
+}
+
+// ==================== قسم الموظفين والحضور ====================
+
+export interface Employee {
+  id: string;
+  name: string;
+  phone: string;
+  email?: string;
+  position: string; // المسمى الوظيفي
+  department: 'shipping' | 'delivery' | 'both'; // القسم
+  salary: number; // الراتب الأساسي الشهري
+  hireDate: Date; // تاريخ التعيين
+  isActive: boolean;
+  userId?: string; // ربط مع حساب المستخدم في Auth
+  createdAt: Date;
+  updatedAt: Date;
+  notes?: string;
+}
+
+export interface Attendance {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  date: Date; // تاريخ اليوم
+  checkIn?: Date; // وقت الحضور
+  checkOut?: Date; // وقت الانصراف
+  status: AttendanceStatus;
+  workingHours?: number; // عدد ساعات العمل
+  notes?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type AttendanceStatus = 
+  | 'present'   // حاضر
+  | 'absent'    // غائب
+  | 'late'      // متأخر
+  | 'leave'     // إجازة
+  | 'half_day'; // نصف يوم
+
+export interface MonthlyAttendanceReport {
+  employeeId: string;
+  employeeName: string;
+  month: number; // 1-12
+  year: number;
+  totalDays: number; // إجمالي أيام الشهر
+  presentDays: number; // أيام الحضور
+  absentDays: number; // أيام الغياب
+  lateDays: number; // أيام التأخير
+  leaveDays: number; // أيام الإجازة
+  halfDays: number; // أيام نصف يوم
+  totalWorkingHours: number; // إجمالي ساعات العمل
+  salary: number; // الراتب الأساسي
+  deductions: number; // الخصومات (غياب/تأخير)
+  finalSalary: number; // الراتب النهائي
 }

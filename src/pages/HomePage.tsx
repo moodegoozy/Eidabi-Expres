@@ -1,8 +1,12 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Package, UtensilsCrossed, Truck, Warehouse, DollarSign, BarChart3, Sparkles, Shield, Clock, ArrowLeft, Star, Zap } from 'lucide-react';
+import { Package, UtensilsCrossed, Truck, Warehouse, DollarSign, BarChart3, Sparkles, Shield, Clock, ArrowLeft, Star, Zap, Users } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import Logo from '../components/common/Logo';
 
 const HomePage: React.FC = () => {
+  const { isAdmin } = useAuth();
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 relative" dir="rtl">
       {/* Animated Background Effects */}
@@ -31,11 +35,12 @@ const HomePage: React.FC = () => {
           </div>
           
           {/* Logo */}
-          <div className="relative w-20 h-20 sm:w-28 sm:h-28 mx-auto mb-6 group">
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl rotate-6 opacity-40"></div>
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-500 rounded-2xl -rotate-6 opacity-30"></div>
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl shadow-2xl shadow-purple-500/30 flex items-center justify-center">
-              <span className="text-white font-black text-4xl sm:text-5xl">ع</span>
+          <div className="relative mx-auto mb-8 group flex justify-center">
+            <div className="relative animate-float">
+              {/* حلقات متموجة حول الشعار */}
+              <div className="absolute inset-0 -m-4 border-4 border-emerald-500/20 rounded-3xl animate-ping"></div>
+              <div className="absolute inset-0 -m-2 border-2 border-teal-500/30 rounded-3xl animate-pulse"></div>
+              <Logo size="xl" showShadow={true} className="relative z-10" />
             </div>
           </div>
           
@@ -56,7 +61,7 @@ const HomePage: React.FC = () => {
         </div>
 
         {/* الأقسام الرئيسية */}
-        <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 mb-8 sm:mb-12">
+        <div className={`w-full max-w-5xl grid grid-cols-1 gap-4 sm:gap-6 mb-8 sm:mb-12 ${isAdmin() ? 'md:grid-cols-3' : 'md:grid-cols-2'}`}>
           {/* قسم الشحنات والتخزين */}
           <Link
             to="/shipping"
@@ -140,6 +145,50 @@ const HomePage: React.FC = () => {
               </div>
             </div>
           </Link>
+
+          {/* قسم الموظفين - للمدير فقط */}
+          {isAdmin() && (
+            <Link
+              to="/employees"
+              className="group relative bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl rounded-2xl p-5 sm:p-6 border border-white/10 hover:border-purple-400/50 transition-all duration-300 hover:scale-[1.02]"
+            >
+              {/* Top Gradient Line */}
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-50 group-hover:opacity-100 transition-opacity rounded-t-2xl"></div>
+              
+              <div className="flex flex-col">
+                {/* Icon */}
+                <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-purple-400 to-purple-600 rounded-xl flex items-center justify-center mb-4 shadow-lg shadow-purple-500/30 group-hover:scale-110 transition-transform">
+                  <Users className="text-white w-6 h-6 sm:w-7 sm:h-7" />
+                </div>
+                
+                <h2 className="text-xl sm:text-2xl font-bold text-white mb-2">إدارة الموظفين</h2>
+                <p className="text-white/50 text-sm mb-4 leading-relaxed">
+                  إدارة شاملة للموظفين مع تتبع الحضور والانصراف وحساب الرواتب
+                </p>
+                
+                {/* Features Grid */}
+                <div className="grid grid-cols-2 gap-2 mb-4">
+                  {[
+                    { icon: Users, label: 'بيانات الموظفين' },
+                    { icon: Clock, label: 'تسجيل الحضور' },
+                    { icon: DollarSign, label: 'حساب الرواتب' },
+                    { icon: BarChart3, label: 'التقارير الشهرية' },
+                  ].map((item, i) => (
+                    <div key={i} className="flex items-center gap-2 text-white/70 bg-white/5 rounded-lg px-3 py-2 text-xs sm:text-sm">
+                      <item.icon size={14} className="text-purple-400 flex-shrink-0" />
+                      <span>{item.label}</span>
+                    </div>
+                  ))}
+                </div>
+                
+                {/* CTA */}
+                <div className="flex items-center gap-2 text-purple-400 font-semibold text-sm mt-auto">
+                  <span>الدخول للقسم</span>
+                  <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+                </div>
+              </div>
+            </Link>
+          )}
         </div>
 
         {/* Features Section */}
@@ -166,7 +215,7 @@ const HomePage: React.FC = () => {
             <span className="text-white/70 font-medium">React + TypeScript + Firebase</span>
           </div>
           <p className="text-white/20 text-xs mt-3">
-            © {new Date().getFullYear()} العيدابي اكسبرس - جميع الحقوق محفوظة
+            © {new Date().getFullYear()} نهج ستار - جميع الحقوق محفوظة
           </p>
         </div>
       </div>

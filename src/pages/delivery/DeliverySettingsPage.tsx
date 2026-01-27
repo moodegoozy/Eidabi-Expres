@@ -1,15 +1,18 @@
 import React, { useState } from 'react';
 import { Save, Settings, Truck, DollarSign, Clock, Bell, Info, Sparkles, Shield, Zap } from 'lucide-react';
+import AlertDialog from '../../components/common/AlertDialog';
+import { useDialog } from '../../hooks/useDialog';
 
 const DeliverySettingsPage: React.FC = () => {
   const [saving, setSaving] = useState(false);
+  const { alertState, showAlert, hideAlert } = useDialog();
   
   const handleSave = async () => {
     setSaving(true);
     // Simulate saving
     setTimeout(() => {
       setSaving(false);
-      alert('تم حفظ الإعدادات بنجاح!');
+      showAlert({ message: 'تم حفظ الإعدادات بنجاح!', type: 'success' });
     }, 1500);
   };
 
@@ -269,7 +272,7 @@ const DeliverySettingsPage: React.FC = () => {
               <label className="block text-sm font-bold text-gray-700">اسم الخدمة</label>
               <input
                 type="text"
-                defaultValue="العيدابي اكسبرس - توصيل الطلبات"
+                defaultValue="نهج ستار - توصيل الطلبات"
                 className="w-full px-4 py-3 bg-gradient-to-r from-rose-50 to-pink-50 border-2 border-rose-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none transition-all duration-300 font-bold"
               />
             </div>
@@ -284,7 +287,7 @@ const DeliverySettingsPage: React.FC = () => {
             <div className="md:col-span-2 space-y-3">
               <label className="block text-sm font-bold text-gray-700">منطقة التغطية</label>
               <textarea
-                defaultValue="العيدابي والمناطق المجاورة"
+                defaultValue="جازان والمناطق المجاورة"
                 className="w-full px-4 py-3 bg-gradient-to-r from-rose-50 to-pink-50 border-2 border-rose-200 rounded-xl focus:ring-2 focus:ring-rose-500 focus:border-rose-500 outline-none transition-all duration-300 font-bold resize-none"
                 rows={3}
               />
@@ -317,6 +320,16 @@ const DeliverySettingsPage: React.FC = () => {
           </div>
         </button>
       </div>
+
+      {/* نافذة التنبيه */}
+      <AlertDialog
+        isOpen={alertState.isOpen}
+        onClose={hideAlert}
+        title={alertState.title}
+        message={alertState.message}
+        type={alertState.type}
+        confirmText={alertState.confirmText}
+      />
     </div>
   );
 };

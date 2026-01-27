@@ -1,15 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Plus, TrendingUp, TrendingDown, Wallet, PiggyBank, Receipt, Users, Sparkles, Crown, ArrowUpRight, ArrowDownRight, Trash2 } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import { transactionsService } from '../../services/firebaseService';
 import Modal from '../../components/common/Modal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
+import AlertDialog from '../../components/common/AlertDialog';
+import { useDialog } from '../../hooks/useDialog';
 import { format } from 'date-fns';
 import { ar } from 'date-fns/locale';
 
 const DeliveryFinancesPage: React.FC = () => {
-  const { transactions, deliveryOrders, drivers, refreshTransactions } = useApp();
+  const { transactions, deliveryOrders, drivers, refreshTransactions, refreshDeliveryOrders } = useApp();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { alertState, showAlert, hideAlert, confirmState, showConfirm, hideConfirm, handleConfirm } = useDialog();
 
   const [formData, setFormData] = useState({
     type: 'income' as 'income' | 'expense',
@@ -22,13 +26,14 @@ const DeliveryFinancesPage: React.FC = () => {
   const deliveryTransactions = transactions.filter(t => t.section === 'delivery');
 
   // حساب الإحصائيات
+  // حساب رسوم التوصيل من الطلبات المدفوعة فقط
   const totalDeliveryFees = deliveryOrders
-    .filter(o => o.status === 'delivered')
+    .filter(o => o.paymentStatus === 'paid')
     .reduce((sum, o) => sum + o.deliveryFee, 0);
 
-  // حساب عمولات المندوبين (تُخصم من الإيرادات)
+  // حساب عمولات المندوبين (من الطلبات المدفوعة فقط)
   const totalDriverCommissions = deliveryOrders
-    .filter(o => o.status === 'delivered')
+    .filter(o => o.paymentStatus === 'paid')
     .reduce((sum, o) => {
       const driver = drivers.find(d => d.id === o.driverId);
       if (driver) {
@@ -47,6 +52,12 @@ const DeliveryFinancesPage: React.FC = () => {
 
   const netProfit = totalIncome - totalExpenses;
 
+  // تحديث البيانات عند تحميل الصفحة
+  useEffect(() => {
+    refreshDeliveryOrders();
+    refreshTransactions();
+  }, [refreshDeliveryOrders, refreshTransactions]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -62,21 +73,31 @@ const DeliveryFinancesPage: React.FC = () => {
       setFormData({ type: 'income', category: '', amount: 0, description: '' });
     } catch (error) {
       console.error('Error saving transaction:', error);
-      alert('حدث خطأ أثناء حفظ المعاملة');
+      showAlert({ message: 'حدث خطأ أثناء حفظ المعاملة', type: 'error' });
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('هل أنت متأكد من حذف هذه المعاملة؟')) return;
-
-    try {
-      await transactionsService.delete(id);
-      await refreshTransactions();
-    } catch (error) {
-      console.error('Error deleting transaction:', error);
-    }
+    showConfirm(
+      {
+        title: 'تأكيد الحذف',
+        message: 'هل أنت متأكد من حذف هذه المعاملة؟\n\nلا يمكن التراجع عن هذا الإجراء.',
+        confirmText: 'حذف',
+        cancelText: 'إلغاء',
+        type: 'danger'
+      },
+      async () => {
+        try {
+          await transactionsService.delete(id);
+          await refreshTransactions();
+        } catch (error) {
+          console.error('Error deleting transaction:', error);
+          showAlert({ message: 'حدث خطأ أثناء حذف المعاملة', type: 'error' });
+        }
+      }
+    );
   };
 
   const incomeCategories = ['رسوم توصيل', 'عمولات', 'إيرادات أخرى'];
@@ -473,6 +494,27 @@ const DeliveryFinancesPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      {/* نوافذ التأكيد والتنبيه */}
+      <ConfirmDialog
+        isOpen={confirmState.isOpen}
+        onClose={hideConfirm}
+        onConfirm={handleConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        type={confirmState.type}
+      />
+      
+      <AlertDialog
+        isOpen={alertState.isOpen}
+        onClose={hideAlert}
+        title={alertState.title}
+        message={alertState.message}
+        type={alertState.type}
+        confirmText={alertState.confirmText}
+      />
     </div>
   );
 };

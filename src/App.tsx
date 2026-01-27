@@ -35,6 +35,12 @@ import DeliverySettingsPage from './pages/delivery/DeliverySettingsPage';
 // Driver Pages
 import DriverDashboard from './pages/driver/DriverDashboard';
 
+// Employee Pages
+import EmployeesPage from './pages/employees/EmployeesPage';
+
+// Attendance Pages
+import AttendancePage from './pages/attendance/AttendancePage';
+
 const App: React.FC = () => {
   return (
     <AuthProvider>
@@ -50,6 +56,13 @@ const App: React.FC = () => {
             <Route path="/driver" element={
               <ProtectedRoute allowedRoles={['driver']}>
                 <DriverDashboard />
+              </ProtectedRoute>
+            } />
+
+            {/* صفحة تسجيل الحضور - للموظفين والمناديب */}
+            <Route path="/attendance" element={
+              <ProtectedRoute allowedRoles={['employee', 'driver']}>
+                <AttendancePage />
               </ProtectedRoute>
             } />
 
@@ -91,6 +104,15 @@ const App: React.FC = () => {
                   <DeliverySettingsPage />
                 </ProtectedRoute>
               } />
+            </Route>
+
+            {/* قسم الموظفين - للمدير فقط */}
+            <Route path="/employees" element={
+              <ProtectedRoute allowedRoles={['admin']}>
+                <MainLayout section="employees" />
+              </ProtectedRoute>
+            }>
+              <Route index element={<EmployeesPage />} />
             </Route>
 
             {/* توجيه أي مسار غير موجود */}

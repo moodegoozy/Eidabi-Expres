@@ -4,6 +4,9 @@ import { useApp } from '../../contexts/AppContext';
 import type { Restaurant } from '../../types';
 import { restaurantsService } from '../../services/firebaseService';
 import Modal from '../../components/common/Modal';
+import ConfirmDialog from '../../components/common/ConfirmDialog';
+import AlertDialog from '../../components/common/AlertDialog';
+import { useDialog } from '../../hooks/useDialog';
 
 const RestaurantsPage: React.FC = () => {
   const { restaurants, refreshRestaurants } = useApp();
@@ -11,6 +14,7 @@ const RestaurantsPage: React.FC = () => {
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'restaurant' | 'grocery'>('all');
   const [loading, setLoading] = useState(false);
+  const { alertState, showAlert, hideAlert, confirmState, showConfirm, hideConfirm, handleConfirm } = useDialog();
 
   const [formData, setFormData] = useState({
     name: '',
@@ -65,21 +69,31 @@ const RestaurantsPage: React.FC = () => {
       resetForm();
     } catch (error) {
       console.error('Error saving restaurant:', error);
-      alert('حدث خطأ أثناء الحفظ');
+      showAlert({ message: 'حدث خطأ أثناء الحفظ', type: 'error' });
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm('هل أنت متأكد من الحذف؟')) return;
-
-    try {
-      await restaurantsService.delete(id);
-      await refreshRestaurants();
-    } catch (error) {
-      console.error('Error deleting restaurant:', error);
-    }
+    showConfirm(
+      {
+        title: 'تأكيد الحذف',
+        message: 'هل أنت متأكد من الحذف؟\n\nلا يمكن التراجع عن هذا الإجراء.',
+        confirmText: 'حذف',
+        cancelText: 'إلغاء',
+        type: 'danger'
+      },
+      async () => {
+        try {
+          await restaurantsService.delete(id);
+          await refreshRestaurants();
+        } catch (error) {
+          console.error('Error deleting restaurant:', error);
+          showAlert({ message: 'حدث خطأ أثناء الحذف', type: 'error' });
+        }
+      }
+    );
   };
 
   const handleToggleActive = async (id: string, isActive: boolean) => {
@@ -519,6 +533,27 @@ const RestaurantsPage: React.FC = () => {
           </div>
         </form>
       </Modal>
+
+      {/* نوافذ التأكيد والتنبيه */}
+      <ConfirmDialog
+        isOpen={confirmState.isOpen}
+        onClose={hideConfirm}
+        onConfirm={handleConfirm}
+        title={confirmState.title}
+        message={confirmState.message}
+        confirmText={confirmState.confirmText}
+        cancelText={confirmState.cancelText}
+        type={confirmState.type}
+      />
+      
+      <AlertDialog
+        isOpen={alertState.isOpen}
+        onClose={hideAlert}
+        title={alertState.title}
+        message={alertState.message}
+        type={alertState.type}
+        confirmText={alertState.confirmText}
+      />
     </div>
   );
 };

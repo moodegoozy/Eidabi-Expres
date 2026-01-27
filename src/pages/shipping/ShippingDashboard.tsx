@@ -19,12 +19,18 @@ const ShippingDashboard: React.FC = () => {
     lowStock: warehouseItems.filter(i => i.quantity <= i.minQuantity).length
   }), [shipments, warehouseItems]);
 
-  // حساب الإيرادات
+  // حساب الإيرادات من المعاملات والشحنات المدفوعة
   const totalRevenue = useMemo(() => {
-    return transactions
+    const transactionsRevenue = transactions
       .filter(t => t.section === 'shipping' && t.type === 'income')
       .reduce((sum, t) => sum + t.amount, 0);
-  }, [transactions]);
+    
+    const shipmentsRevenue = shipments
+      .filter(s => s.paymentStatus === 'paid')
+      .reduce((sum, s) => sum + s.price, 0);
+    
+    return transactionsRevenue + shipmentsRevenue;
+  }, [transactions, shipments]);
 
   // آخر الشحنات - مرتبة حسب التاريخ (الأحدث أولاً)
   const recentShipments = useMemo(() => {

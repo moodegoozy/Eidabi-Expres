@@ -78,7 +78,7 @@ function DataTable<T>({
                     <td key={column.key} className="px-4 py-3 text-sm text-gray-700">
                       {column.render
                         ? column.render(item)
-                        : (item as any)[column.key]}
+                        : String((item as Record<string, unknown>)[column.key] ?? '')}
                     </td>
                   ))}
                   {actions && (

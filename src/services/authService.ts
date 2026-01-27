@@ -98,6 +98,30 @@ export const usersService = {
       ...user,
       createdAt: Timestamp.now()
     });
+    
+    // إضافة الموظف تلقائياً إلى قسم الموظفين إذا كان موظف أو مندوب
+    if (user.role === 'employee' || user.role === 'driver') {
+      try {
+        // استيراد ديناميكي لتجنب circular dependency
+        const { employeesService } = await import('./firebaseService');
+        await employeesService.create({
+          name: user.name,
+          phone: user.phone || '',
+          email: user.email,
+          position: user.role === 'driver' ? 'مندوب توصيل' : 'موظف',
+          department: user.role === 'driver' ? 'delivery' : 'both',
+          salary: 0, // يمكن تحديثه لاحقاً
+          hireDate: new Date(),
+          isActive: true,
+          userId: docRef.id, // ربط مع حساب المستخدم
+          createdAt: new Date(),
+          updatedAt: new Date()
+        });
+      } catch (error) {
+        console.error('خطأ في إضافة الموظف تلقائياً:', error);
+      }
+    }
+    
     return docRef.id;
   },
 
@@ -123,5 +147,57 @@ export const usersService = {
       ...doc.data(),
       createdAt: convertTimestamp(doc.data().createdAt)
     })) as AppUser[];
+  },
+
+  // مزامنة الموظفين والمناديب - إنشاء سجلات للموظفين الموجودين في users ولكن غير موجودين في employees
+  async syncEmployees(): Promise<{ synced: number; skipped: number; errors: string[] }> {
+    try {
+      // استيراد ديناميكي لتجنب circular dependency
+      const { employeesService } = await import('./firebaseService');
+      
+      const allUsers = await this.getAll();
+      const allEmployees = await employeesService.getAll();
+      
+      let synced = 0;
+      let skipped = 0;
+      const errors: string[] = [];
+      
+      // فلترة المستخدمين الذين هم موظفين أو مناديب
+      const employeeUsers = allUsers.filter(u => u.role === 'employee' || u.role === 'driver');
+      
+      for (const user of employeeUsers) {
+        // التحقق إذا كان الموظف موجود بالفعل
+        const existingEmployee = allEmployees.find(e => e.userId === user.id);
+        
+        if (existingEmployee) {
+          skipped++;
+          continue;
+        }
+        
+        // إنشاء سجل موظف جديد
+        try {
+          await employeesService.create({
+            name: user.name,
+            phone: user.phone || '',
+            email: user.email,
+            position: user.role === 'driver' ? 'مندوب توصيل' : 'موظف',
+            department: user.role === 'driver' ? 'delivery' : 'both',
+            salary: 0,
+            hireDate: new Date(),
+            isActive: true,
+            userId: user.id,
+            createdAt: new Date(),
+            updatedAt: new Date()
+          });
+          synced++;
+        } catch (error) {
+          errors.push(`فشل في مزامنة ${user.name}: ${error}`);
+        }
+      }
+      
+      return { synced, skipped, errors };
+    } catch (error) {
+      throw new Error(`خطأ في المزامنة: ${error}`);
+    }
   }
 };
